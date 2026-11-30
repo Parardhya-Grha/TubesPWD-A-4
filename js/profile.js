@@ -1,7 +1,33 @@
-document.addEventListener("DOMContentLoaded", function () {
-  var page = document.getElementById("profile-page");
-  if (!page) {
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest(".password-toggle") : null;
+  if (!btn) {
     return;
+  }
+
+  e.preventDefault();
+  var wrap = btn.parentNode;
+  var input = wrap ? wrap.querySelector("input") : null;
+  if (!input) {
+    return;
+  }
+
+  if (input.type === "password") {
+    input.type = "text";
+    btn.classList.add("is-visible");
+    btn.setAttribute("title", "Sembunyikan password");
+  } else {
+    input.type = "password";
+    btn.classList.remove("is-visible");
+    btn.setAttribute("title", "Tampilkan password");
+  }
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+  var rentalSelect = document.getElementById("return-rental-select");
+  if (rentalSelect) {
+    rentalSelect.addEventListener("change", function () {
+      window.location.href = "profile.php?tab=pengembalian&id_rental=" + encodeURIComponent(rentalSelect.value);
+    });
   }
 
   var modal = document.getElementById("avatar-modal");

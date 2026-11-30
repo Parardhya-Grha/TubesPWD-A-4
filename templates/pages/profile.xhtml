@@ -28,8 +28,8 @@
             <span>Aktivitas Sewa</span>
           </div>
           <div class="profile-subnav">
-            <a href="cart.php" class="profile-subnav__item">Riwayat Sewa</a>
-            <a href="cart.php" class="profile-subnav__item">Pengembalian Alat</a>
+            <a href="profile.php?tab=riwayat" class="{{nav_riwayat_class}}">Riwayat Sewa</a>
+            <a href="profile.php?tab=pengembalian" class="{{nav_pengembalian_class}}">Pengembalian Alat</a>
           </div>
         </div>
 
@@ -161,33 +161,169 @@
         {{#if is_password_tab}}
         <div class="profile-card__head">
           <h1 class="profile-card__title">Ubah Password</h1>
-          <p class="profile-card__desc">Untuk keamanan akun Anda, mohon untuk tidak menyebarkan password Anda ke orang lain.</p>
+          <p class="profile-card__desc">Lindungi akun Anda dengan password yang kuat dan tidak mudah ditebak.</p>
         </div>
 
         {{{alert_html}}}
 
-        <form action="profile.php?tab=password" method="post">
+        <form id="password-change-form" action="profile.php?tab=password" method="post">
           <div class="profile-fields profile-fields--narrow">
             <input type="hidden" name="csrf" value="{{csrf}}" />
             <input type="hidden" name="action" value="change_password" />
 
             <div class="profile-field">
               <label for="prof-curr-pass">Password Saat Ini</label>
-              <input id="prof-curr-pass" type="password" name="current_password" title="Password Saat Ini" />
+              <div class="password-input-wrap">
+                <input id="prof-curr-pass" type="password" name="current_password" title="Password Saat Ini" />
+                <button type="button" class="password-toggle" title="Tampilkan password"></button>
+              </div>
             </div>
 
             <div class="profile-field">
               <label for="prof-new-pass">Password Baru</label>
-              <input id="prof-new-pass" type="password" name="new_password" title="Password Baru" />
+              <div class="password-input-wrap">
+                <input id="prof-new-pass" type="password" name="new_password" title="Password Baru" />
+                <button type="button" class="password-toggle" title="Tampilkan password"></button>
+              </div>
             </div>
 
             <div class="profile-field">
-              <label for="prof-conf-pass">Konfirmasi Password</label>
-              <input id="prof-conf-pass" type="password" name="confirm_password" title="Konfirmasi Password" />
+              <label for="prof-conf-pass">Konfirmasi Password Baru</label>
+              <div class="password-input-wrap">
+                <input id="prof-conf-pass" type="password" name="confirm_password" title="Konfirmasi Password Baru" />
+                <button type="button" class="password-toggle" title="Tampilkan password"></button>
+              </div>
+            </div>
+
+            <div class="profile-field profile-field--hint">
+              <span class="profile-field__spacer"></span>
+              <p class="password-hint">Gunakan minimal 6 karakter, kombinasi huruf, angka, dan simbol.</p>
             </div>
 
             <div class="profile-actions">
               <button type="submit" class="profile-btn profile-btn--primary">Simpan Password</button>
+            </div>
+          </div>
+        </form>
+        {{/if}}
+
+        <!-- TAB RIWAYAT SEWA -->
+        {{#if is_riwayat_tab}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Riwayat Sewa</h1>
+          <p class="profile-card__desc">Pantau seluruh penyewaan dan kelola pengembalian perlengkapan Anda.</p>
+        </div>
+
+        <div class="rental-filters">
+          <a href="profile.php?tab=riwayat" class="{{filter_semua_cls}}">Semua</a>
+          <a href="profile.php?tab=riwayat&amp;status=sedang_disewa" class="{{filter_disewa_cls}}">Sedang Disewa</a>
+          <a href="profile.php?tab=riwayat&amp;status=menunggu_pengembalian" class="{{filter_menunggu_cls}}">Menunggu Pengembalian</a>
+          <a href="profile.php?tab=riwayat&amp;status=selesai" class="{{filter_selesai_cls}}">Selesai</a>
+        </div>
+
+        <div class="rental-list">
+          {{{riwayat_list_html}}}
+        </div>
+        {{/if}}
+
+        <!-- TAB PENGEMBALIAN ALAT -->
+        {{#if is_pengembalian_tab}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Pengembalian Alat</h1>
+          <p class="profile-card__desc">Periksa perlengkapan, jatuh tempo, dan rincian pengembalian sewa Anda.</p>
+        </div>
+
+        {{{alert_html}}}
+        {{/if}}
+
+        {{#if is_pengembalian_empty}}
+        <div class="rental-empty">
+          <p class="rental-empty__title">Tidak ada penyewaan aktif yang perlu dikembalikan.</p>
+          <p class="rental-empty__sub">Seluruh transaksi penyewaan Anda sudah selesai atau belum ada transaksi berjalan.</p>
+          <a href="profile.php?tab=riwayat" class="profile-btn profile-btn--primary">Lihat Riwayat Sewa</a>
+        </div>
+        {{/if}}
+
+        {{#if is_pengembalian_form}}
+        <form id="return-gear-form" action="profile.php?tab=pengembalian&amp;id_rental={{selected_rental_id}}" method="post">
+          <div class="return-wrap">
+            <input type="hidden" name="csrf" value="{{csrf}}" />
+            <input type="hidden" name="action" value="confirm_return" />
+            <input type="hidden" name="id_rental" value="{{selected_rental_id}}" />
+
+            <!-- Box Rincian Peminjam & Kode Transaksi -->
+            <div class="return-summary">
+              <div class="return-summary__row">
+                <div class="return-summary__borrower">
+                  <span class="return-summary__label">Peminjam</span>
+                  <span class="return-summary__name">{{nama_lengkap}}</span>
+                </div>
+                <div>{{{return_kode_html}}}</div>
+              </div>
+              <div class="return-summary__row return-summary__row--sub">
+                <span>{{no_hp}}</span>
+                <span>{{email}}</span>
+                <span class="return-summary__calc">Perhitungan per {{return_calc_date}}</span>
+              </div>
+            </div>
+
+            <!-- Tabel Item Sewa & Denda -->
+            <div class="return-table">
+              <div class="return-table__head">
+                <span>Item</span>
+                <span>Tanggal Sewa</span>
+                <span>Jatuh Tempo</span>
+                <span>Qty</span>
+                <span class="return-table__head-right">Denda Keterlambatan</span>
+              </div>
+              {{{return_items_html}}}
+            </div>
+
+            <!-- Total Estimasi Denda -->
+            <div class="return-total">
+              <div>
+                <p class="return-total__title">Total estimasi denda</p>
+                <p class="return-total__sub">hari terlambat &#215; tarif harian &#215; jumlah alat</p>
+              </div>
+              <span class="return-total__amount">{{return_total_denda_fmt}}</span>
+            </div>
+
+            <!-- Metode Pengembalian -->
+            <div class="return-method">
+              <h2 class="return-method__title">Metode Pengembalian</h2>
+
+              <div class="return-method__card">
+                <div class="return-method__left">
+                  <span class="return-store-ico"></span>
+                  <div>
+                    <p class="return-method__name">Datang ke Toko</p>
+                    <p class="return-method__desc">Kembalikan alat langsung ke toko CampRent.</p>
+                  </div>
+                </div>
+                <span class="return-method__radio"></span>
+              </div>
+
+              <div class="return-notice">
+                <div class="return-notice__head">
+                  <span class="return-notice__ico">!</span>
+                  <span>Silakan datang ke toko untuk pemeriksaan lanjutan.</span>
+                </div>
+
+                <div class="return-notice__block">
+                  <p class="return-notice__label">Alamat Toko</p>
+                  <p class="return-notice__text">Jl. Babarsari No. 43, Depok, Sleman, Yogyakarta</p>
+                  <p class="return-notice__text">Buka setiap hari, 08.00 &#8211; 21.00 WIB</p>
+                </div>
+
+                <div class="return-notice__block">
+                  <p class="return-notice__label">Alur di Toko</p>
+                  <p class="return-notice__text">Petugas akan memeriksa kelengkapan dan kondisi fisik alat secara langsung sebelum status sewa diselesaikan. Jika terdapat denda keterlambatan, pembayaran dilakukan langsung di kasir toko.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-actions">
+              <button type="submit" class="profile-btn profile-btn--primary">Konfirmasi Pengembalian</button>
             </div>
           </div>
         </form>
