@@ -13,9 +13,21 @@ if (!$profile) {
     exit;
 }
 
-$tab   = (get_text('tab') === 'password') ? 'password' : 'profil';
-$mode  = ($tab === 'profil' && get_text('mode') === 'edit') ? 'edit' : 'view';
-$error = '';
+function short_indo_date($datetime)
+{
+    $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    $time   = strtotime((string) $datetime);
+    if ($time === false) {
+        return '-';
+    }
+    return date('d', $time) . ' ' . $months[(int) date('n', $time) - 1] . ' ' . date('Y', $time);
+}
+
+$allowedTabs = ['profil', 'password', 'riwayat', 'pengembalian'];
+$rawTab      = get_text('tab');
+$tab         = in_array($rawTab, $allowedTabs, true) ? $rawTab : 'profil';
+$mode        = ($tab === 'profil' && get_text('mode') === 'edit') ? 'edit' : 'view';
+$error       = '';
 
 $form = [
     'username'       => (string) ($profile['username'] ?? ''),
@@ -155,9 +167,260 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: profile.php?mode=edit');
             exit;
         }
+    } elseif ($action === 'confirm_return') {
+        $tab      = 'pengembalian';
+        $rentalId = (int) ($_POST['id_rental'] ?? 0);
+
+        $rentalRow = db_query(
+            'SELECT id_rental, kode_transaksi, tanggal_selesai_sewa, status_sewa
+             FROM rentals
+             WHERE id_rental = ? AND id_user = ?
+             LIMIT 1',
+            [$rentalId, $userId]
+        )->fetch();
+
+        if (!$rentalRow) {
+            $error = 'Data penyewaan tidak ditemukan.';
+        } elseif ($rentalRow['status_sewa'] === 'selesai' || $rentalRow['status_sewa'] === 'dibatalkan') {
+            $error = 'Transaksi penyewaan ini sudah selesai atau dibatalkan.';
+        } else {
+            $itemsForFine = db_query(
+                'SELECT qty, harga_per_hari FROM rental_items WHERE id_rental = ?',
+                [$rentalId]
+            )->fetchAll();
+
+            $todayTs  = strtotime(date('Y-m-d'));
+            $dueTs    = strtotime((string) $rentalRow['tanggal_selesai_sewa']);
+            $lateDays = ($todayTs !== false && $dueTs !== false && $todayTs > $dueTs)
+                ? (int) floor(($todayTs - $dueTs) / 86400)
+                : 0;
+
+            $totalDenda = 0;
+            foreach ($itemsForFine as $it) {
+                $totalDenda += $lateDays * (int) round((float) $it['harga_per_hari']) * max(1, (int) $it['qty']);
+            }
+
+            $existingReturn = db_query(
+                'SELECT id_return FROM returns WHERE id_rental = ? LIMIT 1',
+                [$rentalId]
+            )->fetch();
+
+            if ($existingReturn) {
+                db_query(
+                    'UPDATE returns
+                     SET tanggal_kembali_aktual = NOW(), denda = ?, catatan_pengembalian = ?, status_retur = ?
+                     WHERE id_rental = ?',
+                    [$totalDenda, 'Pengajuan pengembalian mandiri (Datang ke Toko)', 'menunggu_pengecekan', $rentalId]
+                );
+            } else {
+                db_query(
+                    'INSERT INTO returns (id_rental, tanggal_kembali_aktual, kondisi_barang, denda, catatan_pengembalian, status_retur)
+                     VALUES (?, NOW(), ?, ?, ?, ?)',
+                    [$rentalId, 'baik', $totalDenda, 'Pengajuan pengembalian mandiri (Datang ke Toko)', 'menunggu_pengecekan']
+                );
+            }
+
+            flash_set('Pengajuan pengembalian #' . $rentalRow['kode_transaksi'] . ' berhasil dikirim. Silakan datang ke toko.', 'ok');
+            header('Location: profile.php?tab=riwayat&status=menunggu_pengembalian');
+            exit;
+        }
     }
 }
 
+/* ---------- Data Riwayat Sewa & Pengembalian Alat ---------- */
+$allRentals = db_query(
+    'SELECT r.*, ret.id_return, ret.status_retur
+     FROM rentals r
+     LEFT JOIN returns ret ON ret.id_rental = r.id_rental
+     WHERE r.id_user = ? AND r.status_sewa <> ?
+     ORDER BY r.created_at DESC, r.id_rental DESC',
+    [$userId, 'dibatalkan']
+)->fetchAll();
+
+$todayDate = date('Y-m-d');
+foreach ($allRentals as &$r) {
+    if ($r['status_sewa'] === 'selesai' || ($r['status_retur'] ?? '') === 'selesai') {
+        $r['ui_status']       = 'selesai';
+        $r['ui_status_label'] = 'Selesai';
+        $r['ui_badge_cls']    = 'rental-badge rental-badge--done';
+        $r['can_return']      = false;
+    } elseif (!empty($r['id_return']) || (string) $r['tanggal_selesai_sewa'] < $todayDate) {
+        $r['ui_status']       = 'menunggu_pengembalian';
+        $r['ui_status_label'] = 'Menunggu Pengembalian';
+        $r['ui_badge_cls']    = 'rental-badge rental-badge--pending';
+        $r['can_return']      = true;
+    } else {
+        $r['ui_status']       = 'sedang_disewa';
+        $r['ui_status_label'] = 'Sedang Disewa';
+        $r['ui_badge_cls']    = 'rental-badge rental-badge--active';
+        $r['can_return']      = true;
+    }
+}
+unset($r);
+
+// Susun HTML Tab Riwayat Sewa
+$allowedStatuses = ['semua', 'sedang_disewa', 'menunggu_pengembalian', 'selesai'];
+$rawStatus       = get_text('status');
+$statusFilter    = in_array($rawStatus, $allowedStatuses, true) ? $rawStatus : 'semua';
+
+$riwayatListHtml = '';
+if ($tab === 'riwayat') {
+    $filteredRentals = [];
+    foreach ($allRentals as $r) {
+        if ($statusFilter === 'semua' || $r['ui_status'] === $statusFilter) {
+            $filteredRentals[] = $r;
+        }
+    }
+
+    if (count($filteredRentals) === 0) {
+        $riwayatListHtml = '<div class="rental-empty">'
+            . '<p class="rental-empty__title">Belum ada data penyewaan pada kategori ini.</p>'
+            . '<p class="rental-empty__sub">Jelajahi perlengkapan outdoor CampRent dan mulai petualangan Anda.</p>'
+            . '<a href="product.php" class="profile-btn profile-btn--primary">Lihat Katalog Alat</a>'
+            . '</div>';
+    } else {
+        foreach ($filteredRentals as $r) {
+            $rentalItems = db_query(
+                'SELECT ri.qty, p.nama_produk, p.gambar_utama
+                 FROM rental_items ri
+                 JOIN products p ON p.id_product = ri.id_product
+                 WHERE ri.id_rental = ?
+                 ORDER BY ri.id_rental_item ASC',
+                [(int) $r['id_rental']]
+            )->fetchAll();
+
+            $itemsHtml = '';
+            foreach ($rentalItems as $item) {
+                $itemsHtml .= '<div class="rental-item">'
+                    . '<div class="rental-item__thumb"><img src="' . e(img_path($item['gambar_utama'])) . '" alt="' . e($item['nama_produk']) . '" /></div>'
+                    . '<div class="rental-item__meta">'
+                    . '<p class="rental-item__name">' . e($item['nama_produk']) . '</p>'
+                    . '<p class="rental-item__qty">' . (int) $item['qty'] . ' unit</p>'
+                    . '</div>'
+                    . '</div>';
+            }
+
+            $actionBtnHtml = '';
+            if ($r['can_return']) {
+                $actionBtnHtml = '<a href="profile.php?tab=pengembalian&amp;id_rental=' . (int) $r['id_rental'] . '" class="profile-btn profile-btn--primary">Ajukan Pengembalian</a>';
+            }
+
+            $riwayatListHtml .= '<div class="rental-card">'
+                . '<div class="rental-card__top">'
+                . '<div>'
+                . '<p class="rental-card__code">#' . e($r['kode_transaksi']) . '</p>'
+                . '<p class="rental-card__dates">' . e(short_indo_date($r['tanggal_mulai_sewa'])) . ' &#8211; ' . e(short_indo_date($r['tanggal_selesai_sewa'])) . '</p>'
+                . '</div>'
+                . '<span class="' . e($r['ui_badge_cls']) . '">' . e($r['ui_status_label']) . '</span>'
+                . '</div>'
+                . '<div class="rental-card__items">' . $itemsHtml . '</div>'
+                . '<div class="rental-card__bottom">'
+                . '<div class="rental-card__total">'
+                . '<span class="rental-card__total-label">Total sewa</span>'
+                . '<span class="rental-card__total-val">' . e(rupiah($r['total_bayar'])) . '</span>'
+                . '</div>'
+                . $actionBtnHtml
+                . '</div>'
+                . '</div>';
+        }
+    }
+}
+
+// Susun Data Tab Pengembalian Alat
+$hasReturnableRental = false;
+$noReturnableRental  = true;
+$selectedRentalId    = (int) ($_POST['id_rental'] ?? get_text('id_rental'));
+$returnKodeHtml      = '';
+$returnItemsHtml     = '';
+$returnTotalDendaFmt = rupiah(0);
+$returnCalcDate      = short_indo_date($todayDate);
+
+if ($tab === 'pengembalian') {
+    $returnableRentals = [];
+    foreach ($allRentals as $r) {
+        if ($r['can_return']) {
+            $returnableRentals[] = $r;
+        }
+    }
+
+    $selectedRental = null;
+    foreach ($returnableRentals as $r) {
+        if ((int) $r['id_rental'] === $selectedRentalId) {
+            $selectedRental = $r;
+            break;
+        }
+    }
+    if (!$selectedRental && count($returnableRentals) > 0) {
+        $selectedRental = $returnableRentals[0];
+    }
+
+    if ($selectedRental) {
+        $hasReturnableRental = true;
+        $noReturnableRental  = false;
+        $selectedRentalId    = (int) $selectedRental['id_rental'];
+
+        if (count($returnableRentals) > 1) {
+            $opts = '';
+            foreach ($returnableRentals as $opt) {
+                $sel  = ((int) $opt['id_rental'] === $selectedRentalId) ? ' selected="selected"' : '';
+                $opts .= '<option value="' . (int) $opt['id_rental'] . '"' . $sel . '>#' . e($opt['kode_transaksi']) . '</option>';
+            }
+            $returnKodeHtml = '<select id="return-rental-select" class="return-code-select" title="Pilih Kode Transaksi">' . $opts . '</select>';
+        } else {
+            $returnKodeHtml = '<span class="return-summary__code">#' . e($selectedRental['kode_transaksi']) . '</span>';
+        }
+
+        $todayTs  = strtotime($todayDate);
+        $dueTs    = strtotime((string) $selectedRental['tanggal_selesai_sewa']);
+        $lateDays = ($todayTs !== false && $dueTs !== false && $todayTs > $dueTs)
+            ? (int) floor(($todayTs - $dueTs) / 86400)
+            : 0;
+
+        $startFmt = short_indo_date($selectedRental['tanggal_mulai_sewa']);
+        $dueFmt   = short_indo_date($selectedRental['tanggal_selesai_sewa']);
+
+        $selectedItems = db_query(
+            'SELECT ri.qty, ri.harga_per_hari, p.nama_produk, p.gambar_utama
+             FROM rental_items ri
+             JOIN products p ON p.id_product = ri.id_product
+             WHERE ri.id_rental = ?
+             ORDER BY ri.id_rental_item ASC',
+            [$selectedRentalId]
+        )->fetchAll();
+
+        $totalDenda = 0;
+        foreach ($selectedItems as $it) {
+            $dailyRate  = (int) round((float) $it['harga_per_hari']);
+            $qty        = max(1, (int) $it['qty']);
+            $itemDenda  = $lateDays * $dailyRate * $qty;
+            $totalDenda += $itemDenda;
+
+            $fineCls  = ($itemDenda > 0) ? 'return-fine__amount is-late' : 'return-fine__amount';
+            $fineNote = ($lateDays > 0) ? ($lateDays . ' hari terlambat') : 'Tepat waktu';
+
+            $returnItemsHtml .= '<div class="return-table__row">'
+                . '<div class="return-item-cell">'
+                . '<div class="rental-item__thumb"><img src="' . e(img_path($it['gambar_utama'])) . '" alt="' . e($it['nama_produk']) . '" /></div>'
+                . '<div>'
+                . '<p class="rental-item__name">' . e($it['nama_produk']) . '</p>'
+                . '<p class="rental-item__qty">' . e(rupiah($dailyRate)) . ' / hari</p>'
+                . '</div>'
+                . '</div>'
+                . '<div class="return-cell">' . e($startFmt) . '</div>'
+                . '<div class="return-cell">' . e($dueFmt) . '</div>'
+                . '<div class="return-cell">' . $qty . '</div>'
+                . '<div class="return-fine">'
+                . '<span class="' . $fineCls . '">' . e(rupiah($itemDenda)) . '</span>'
+                . '<span class="return-fine__days">' . e($fineNote) . '</span>'
+                . '</div>'
+                . '</div>';
+        }
+
+        $returnTotalDendaFmt = rupiah($totalDenda);
+    }
+}
+
+/* ---------- Data Profil & Avatar ---------- */
 $freshProfile  = current_user_profile() ?: $profile;
 $currentAvatar = avatar_path($freshProfile['foto_profil'] ?? '');
 $initials      = user_initials();
@@ -181,27 +444,51 @@ if ($error !== '') {
     $alertHtml = '<div class="profile-alert profile-alert--error">' . e($error) . '</div>';
 }
 
+$pageTitle = 'Profil Saya – CampRent';
+if ($tab === 'password') {
+    $pageTitle = 'Ubah Password – CampRent';
+} elseif ($tab === 'riwayat') {
+    $pageTitle = 'Riwayat Sewa – CampRent';
+} elseif ($tab === 'pengembalian') {
+    $pageTitle = 'Pengembalian Alat – CampRent';
+}
+
 show_page('profile', [
-    'is_profil_tab'         => ($tab === 'profil'),
-    'is_password_tab'       => ($tab === 'password'),
-    'nav_profil_class'      => ($tab === 'profil') ? 'profile-subnav__item is-active' : 'profile-subnav__item',
-    'nav_pass_class'        => ($tab === 'password') ? 'profile-subnav__item is-active' : 'profile-subnav__item',
-    'is_view_mode'          => ($tab === 'profil' && $mode === 'view'),
-    'is_edit_mode'          => ($tab === 'profil' && $mode === 'edit'),
-    'mini_avatar_html'      => $miniAvatarHtml,
-    'big_avatar_html'       => $bigAvatarHtml,
-    'modal_photo_html'      => $modalPhotoHtml,
-    'initials_selected_cls' => ($currentAvatar === '') ? 'avatar-choice is-selected' : 'avatar-choice',
-    'photo_selected_cls'    => ($currentAvatar !== '') ? 'avatar-choice is-selected' : 'avatar-choice',
-    'avatar_choice_val'     => ($currentAvatar !== '') ? 'photo' : 'initials',
-    'user_initials'         => $initials,
-    'username'              => $form['username'],
-    'nama_lengkap'          => $form['nama_lengkap'],
-    'email'                 => $form['email'],
-    'no_hp'                 => $form['no_hp'],
-    'tanggal_lahir_display' => $tglLahirDisplay,
-    'tanggal_lahir_raw'     => $form['tanggal_lahir'],
-    'alamat_display'        => ($form['alamat_default'] !== '') ? $form['alamat_default'] : '-',
-    'alamat_raw'            => $form['alamat_default'],
-    'alert_html'            => $alertHtml,
-], 'Profil Saya – CampRent', '', '');
+    'is_password_tab'         => ($tab === 'password'),
+    'is_riwayat_tab'          => ($tab === 'riwayat'),
+    'is_pengembalian_tab'     => ($tab === 'pengembalian'),
+    'is_view_mode'            => ($tab === 'profil' && $mode === 'view'),
+    'is_edit_mode'            => ($tab === 'profil' && $mode === 'edit'),
+    'nav_profil_class'        => ($tab === 'profil') ? 'profile-subnav__item is-active' : 'profile-subnav__item',
+    'nav_pass_class'          => ($tab === 'password') ? 'profile-subnav__item is-active' : 'profile-subnav__item',
+    'nav_riwayat_class'       => ($tab === 'riwayat') ? 'profile-subnav__item is-active' : 'profile-subnav__item',
+    'nav_pengembalian_class'  => ($tab === 'pengembalian') ? 'profile-subnav__item is-active' : 'profile-subnav__item',
+    'filter_semua_cls'        => ($statusFilter === 'semua') ? 'rental-filter__item is-active' : 'rental-filter__item',
+    'filter_disewa_cls'       => ($statusFilter === 'sedang_disewa') ? 'rental-filter__item is-active' : 'rental-filter__item',
+    'filter_menunggu_cls'     => ($statusFilter === 'menunggu_pengembalian') ? 'rental-filter__item is-active' : 'rental-filter__item',
+    'filter_selesai_cls'      => ($statusFilter === 'selesai') ? 'rental-filter__item is-active' : 'rental-filter__item',
+    'riwayat_list_html'       => $riwayatListHtml,
+    'is_pengembalian_empty'   => ($tab === 'pengembalian' && $noReturnableRental),
+    'is_pengembalian_form'    => ($tab === 'pengembalian' && $hasReturnableRental),
+    'selected_rental_id'      => (string) $selectedRentalId,
+    'return_kode_html'        => $returnKodeHtml,
+    'return_calc_date'        => $returnCalcDate,
+    'return_items_html'       => $returnItemsHtml,
+    'return_total_denda_fmt'  => $returnTotalDendaFmt,
+    'mini_avatar_html'        => $miniAvatarHtml,
+    'big_avatar_html'         => $bigAvatarHtml,
+    'modal_photo_html'        => $modalPhotoHtml,
+    'initials_selected_cls'   => ($currentAvatar === '') ? 'avatar-choice is-selected' : 'avatar-choice',
+    'photo_selected_cls'      => ($currentAvatar !== '') ? 'avatar-choice is-selected' : 'avatar-choice',
+    'avatar_choice_val'       => ($currentAvatar !== '') ? 'photo' : 'initials',
+    'user_initials'           => $initials,
+    'username'                => $form['username'],
+    'nama_lengkap'            => $form['nama_lengkap'],
+    'email'                   => $form['email'],
+    'no_hp'                   => $form['no_hp'],
+    'tanggal_lahir_display'   => $tglLahirDisplay,
+    'tanggal_lahir_raw'       => $form['tanggal_lahir'],
+    'alamat_display'          => ($form['alamat_default'] !== '') ? $form['alamat_default'] : '-',
+    'alamat_raw'              => $form['alamat_default'],
+    'alert_html'              => $alertHtml,
+], $pageTitle, '', '');
