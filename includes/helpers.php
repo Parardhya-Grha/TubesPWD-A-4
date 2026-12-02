@@ -298,7 +298,7 @@ function listing_url($f, $changes = [])
 
 /* ---------- User, cart, security token, messages ---------- */
 
-// Who is shopping? No login page yet, so we use the demo user from config.php
+// Return loggedin user ID, 0 for guest.
 function current_user_id()
 {
     if (is_logged_in()) {
