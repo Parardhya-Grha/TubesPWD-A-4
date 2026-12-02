@@ -1,0 +1,169 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+/* About Us page (Figma node "About Us"). Everything is scoped to .about so no other page changes. */
+
+.about {
+  --a-border: #ebedef;
+  --a-soft: rgba(0, 48, 73, 0.8);
+  padding-top: 36px;
+  padding-bottom: 6px;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  color: var(--navy);
+}
+.about h1, .about h2, .about h3, .about p { margin: 0; }
+
+/* ---------- Banner ---------- */
+.about-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  aspect-ratio: 1065 / 390;
+  padding: 0 40px 40px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--navy);
+}
+.about-hero__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.about-hero__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 48, 73, 0.85) 0%, rgba(0, 48, 73, 0.35) 50%, rgba(0, 48, 73, 0) 100%);
+}
+.about-hero__text { position: relative; }
+.about-hero__eyebrow { font-weight: 500; font-size: 12px; line-height: 18px; color: var(--yellow); }
+.about-hero__title { margin-top: 3px; font-weight: 700; font-size: 34px; line-height: 42.5px; color: #f8f8f8; }
+.about-hero__desc { max-width: 573px; margin-top: 8px; font-size: 15px; line-height: 24.38px; color: rgba(248, 248, 248, 0.9); }
+
+/* ---------- Tentang CampRent + number cards ---------- */
+.about-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 611.25fr) minmax(0, 429.75fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 40px;
+}
+
+.about-card {
+  padding: 32px 32px 34px;
+  background: #fff;
+  border: 1px solid var(--a-border);
+  border-radius: 15px;
+}
+.about-card__title { margin-bottom: 16px; font-weight: 700; font-size: 24px; line-height: 36px; color: var(--navy); }
+.about-card p { font-size: 14px; line-height: 22.75px; color: var(--a-soft); }
+.about-card p + p { margin-top: 16px; }
+.about-card strong { font-weight: 700; color: var(--navy); }
+.about-card__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+.about-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 41.5px;
+  padding: 0 21px;
+  border-radius: 7px;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 19.5px;
+  text-align: center;
+}
+.about-btn--navy { background: var(--navy); color: #f8f8f8; }
+.about-btn--ghost { background: #f8f8f8; color: var(--navy); border: 1px solid var(--a-border); }
+.about-btn:hover { filter: brightness(1.08); }
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.about-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 128px;
+  padding: 20px 20px 22px;
+  background: #fff;
+  border: 1px solid var(--a-border);
+  border-radius: 15px;
+}
+.about-stat__value { font-weight: 700; font-size: 24px; line-height: 36px; color: var(--accent); }
+.about-stat__label { font-weight: 500; font-size: 13px; line-height: 17.88px; color: var(--navy); }
+
+/* ---------- Tim CampRent ---------- */
+.about-team { margin-top: 40px; }
+.about-team__title { font-weight: 700; font-size: 32px; line-height: 48px; color: var(--navy); }
+.about-team__sub { font-size: 13px; line-height: 19.5px; color: #6b7280; }
+.about-team__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.about-member {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 144.25px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--a-border);
+  border-radius: 15px;
+}
+.about-member__avatar {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f0f2f4;
+}
+.about-member__avatar img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: 52px;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+.about-member__info { min-width: 0; }
+.about-member__name { font-weight: 700; font-size: 15px; line-height: 20.63px; color: var(--navy); }
+.about-member__role { margin-top: 3px; font-weight: 500; font-size: 12px; line-height: 18px; color: var(--accent); }
+.about-member__meta { margin-top: 9px; font-size: 11px; line-height: 16.5px; color: #6b7280; }
+
+/* ---------- Breakpoints ---------- */
+@media (max-width: 1000px) {
+  .about-hero__title { font-size: 28px; line-height: 35px; }
+}
+
+@media (max-width: 900px) {
+  .about-intro { grid-template-columns: 1fr; }
+  .about-team__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .about { padding-top: 20px; }
+  .about-hero { aspect-ratio: 16 / 10; padding: 0 20px 20px; border-radius: 12px; }
+  .about-hero__title { font-size: 22px; line-height: 28px; }
+  .about-hero__desc { font-size: 12px; line-height: 18px; }
+  .about-hero__desc br { display: none; }
+  .about-card { padding: 24px 20px 26px; }
+  .about-team__title { font-size: 26px; line-height: 36px; }
+}
+
+@media (max-width: 600px) {
+  .about-team__grid { grid-template-columns: 1fr; }
+}
