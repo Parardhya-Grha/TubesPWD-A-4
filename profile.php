@@ -51,6 +51,13 @@ if (!empty($_GET['prod_updated'])) {
 if (!empty($_GET['prod_deleted'])) {
     $success = 'Produk berhasil dihapus dari katalog.';
 }
+if (($_GET['ret_ok'] ?? '') === 'confirmed') {
+    $success = 'Pengembalian barang berhasil dikonfirmasi selesai dan stok alat telah diperbarui.';
+} elseif (($_GET['ret_ok'] ?? '') === 'rejected') {
+    $success = 'Pengajuan pengembalian barang ditandai sebagai ditolak.';
+} elseif (($_GET['ret_ok'] ?? '') === 'reverted') {
+    $success = 'Status pengembalian dikembalikan ke Menunggu Konfirmasi.';
+}
 
 $form = [
     'username'       => $profile['username'] ?? '',
@@ -133,7 +140,7 @@ function handle_product_image_upload(array $fileInput, array &$errors): ?string
         return null;
     }
 
-    $uploadDir = __DIR__ . '/Images/products';
+    $uploadDir = __DIR__ . '/Images';
     if (!is_dir($uploadDir)) {
         mkdir($uploadDir, 0775, true);
     }
@@ -145,7 +152,7 @@ function handle_product_image_upload(array $fileInput, array &$errors): ?string
         return null;
     }
 
-    return 'Images/products/' . $safeName;
+    return 'Images/' . $safeName;
 }
 
 // =========================================================
@@ -287,7 +294,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $rentalId = (int) ($_POST['id_rental'] ?? 0);
 
         $rental = db_query(
-            'SELECT r.id_rental, r.tanggal_selesai_sewa, r.status_sewa, ret.id_return
+            'SELECT r.id_rental, r.tanggal_selesai_sewa, r.status_sewa, ret.id_return, ret.status_retur
              FROM rentals r
              LEFT JOIN returns ret ON ret.id_rental = r.id_rental
              WHERE r.id_rental = ? AND r.id_user = ?
@@ -299,7 +306,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'Transaksi penyewaan tidak ditemukan.';
         } elseif ($rental['status_sewa'] === 'selesai' || $rental['status_sewa'] === 'dibatalkan') {
             $errors[] = 'Transaksi penyewaan ini sudah selesai.';
-        } elseif (!empty($rental['id_return'])) {
+        } elseif (!empty($rental['id_return']) && ($rental['status_retur'] ?? '') !== 'komplain') {
             $errors[] = 'Pengajuan pengembalian untuk transaksi ini sudah tercatat.';
         } else {
             $items = db_query(
@@ -307,8 +314,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$rentalId]
             )->fetchAll();
 
-            $dueTs   = strtotime(substr($rental['tanggal_selesai_sewa'], 0, 10) . ' 00:00:00');
-            $todayTs = strtotime(date('Y-m-d') . ' 00:00:00');
+            $dueTs    = strtotime(substr($rental['tanggal_selesai_sewa'], 0, 10) . ' 00:00:00');
+            $todayTs  = strtotime(date('Y-m-d') . ' 00:00:00');
             $lateDays = ($todayTs > $dueTs) ? (int) floor(($todayTs - $dueTs) / 86400) : 0;
 
             $totalDenda = 0.0;
@@ -316,17 +323,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $totalDenda += $lateDays * (float) $it['harga_per_hari'] * (int) $it['qty'];
             }
 
-            db_query(
-                'INSERT INTO returns (id_rental, tanggal_kembali_aktual, kondisi_barang, denda, catatan_pengembalian, status_retur)
-                 VALUES (?, NOW(), ?, ?, ?, ?)',
-                [
-                    $rentalId,
-                    'baik',
-                    $totalDenda,
-                    'Pengajuan pengembalian mandiri oleh customer (Datang ke Toko).',
-                    'menunggu_pengecekan',
-                ]
-            );
+            if (!empty($rental['id_return']) && ($rental['status_retur'] ?? '') === 'komplain') {
+                db_query(
+                    'UPDATE returns
+                     SET tanggal_kembali_aktual = NOW(), denda = ?, catatan_pengembalian = ?, status_retur = ?
+                     WHERE id_return = ?',
+                    [
+                        $totalDenda,
+                        'Pengajuan ulang pengembalian mandiri oleh customer (Datang ke Toko).',
+                        'menunggu_pengecekan',
+                        (int) $rental['id_return'],
+                    ]
+                );
+            } else {
+                db_query(
+                    'INSERT INTO returns (id_rental, tanggal_kembali_aktual, kondisi_barang, denda, catatan_pengembalian, status_retur)
+                     VALUES (?, NOW(), ?, ?, ?, ?)',
+                    [
+                        $rentalId,
+                        'baik',
+                        $totalDenda,
+                        'Pengajuan pengembalian mandiri oleh customer (Datang ke Toko).',
+                        'menunggu_pengecekan',
+                    ]
+                );
+            }
 
             header('Location: profile.php?tab=pengembalian&return_ok=1');
             exit;
@@ -560,6 +581,163 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors[] = 'Gagal menghapus produk dari database.';
             }
         }
+    } elseif ($action === 'admin_confirm_return' && $isAdmin) {
+        $tab      = 'konfirmasi';
+        $returnId = (int) ($_POST['id_return'] ?? 0);
+
+        $retRow = db_query(
+            'SELECT ret.id_return, ret.id_rental, ret.status_retur, r.kode_transaksi
+             FROM returns ret
+             JOIN rentals r ON r.id_rental = ret.id_rental
+             WHERE ret.id_return = ?
+             LIMIT 1',
+            [$returnId]
+        )->fetch();
+
+        if (!$retRow) {
+            $errors[] = 'Data pengajuan pengembalian tidak ditemukan.';
+        } elseif ($retRow['status_retur'] === 'selesai') {
+            $errors[] = 'Pengajuan pengembalian ini sudah dikonfirmasi selesai.';
+        } else {
+            global $pdo;
+            $pdo->beginTransaction();
+            try {
+                db_query(
+                    'UPDATE returns
+                     SET status_retur = ?, tanggal_kembali_aktual = NOW()
+                     WHERE id_return = ?',
+                    ['selesai', $returnId]
+                );
+
+                db_query(
+                    'UPDATE rentals
+                     SET status_sewa = ?
+                     WHERE id_rental = ?',
+                    ['selesai', (int) $retRow['id_rental']]
+                );
+
+                $rentItems = db_query(
+                    'SELECT id_variant, qty FROM rental_items WHERE id_rental = ?',
+                    [(int) $retRow['id_rental']]
+                )->fetchAll();
+
+                foreach ($rentItems as $ri) {
+                    db_query(
+                        'UPDATE product_variants
+                         SET stok_tersedia = stok_tersedia + ?
+                         WHERE id_variant = ?',
+                        [(int) $ri['qty'], (int) $ri['id_variant']]
+                    );
+                }
+
+                $pdo->commit();
+                $qs = http_build_query(array_filter([
+                    'tab'    => 'konfirmasi',
+                    'rstat'  => $_POST['keep_rstat'] ?? '',
+                    'rdate'  => $_POST['keep_rdate'] ?? '',
+                    'rq'     => $_POST['keep_rq'] ?? '',
+                    'ret_ok' => 'confirmed',
+                ]));
+                header('Location: profile.php?' . $qs);
+                exit;
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                $errors[] = 'Gagal mengonfirmasi pengembalian barang.';
+            }
+        }
+    } elseif ($action === 'admin_reject_return' && $isAdmin) {
+        $tab      = 'konfirmasi';
+        $returnId = (int) ($_POST['id_return'] ?? 0);
+
+        $retRow = db_query(
+            'SELECT ret.id_return, ret.id_rental, ret.status_retur, r.id_user, r.kode_transaksi
+             FROM returns ret
+             JOIN rentals r ON r.id_rental = ret.id_rental
+             WHERE ret.id_return = ?
+             LIMIT 1',
+            [$returnId]
+        )->fetch();
+
+        if (!$retRow) {
+            $errors[] = 'Data pengajuan pengembalian tidak ditemukan.';
+        } else {
+            db_query(
+                'UPDATE returns SET status_retur = ? WHERE id_return = ?',
+                ['komplain', $returnId]
+            );
+
+            notify_return_rejected(
+                (int) $retRow['id_user'],
+                (int) $retRow['id_rental'],
+                (string) $retRow['kode_transaksi']
+            );
+
+            $qs = http_build_query(array_filter([
+                'tab'    => 'konfirmasi',
+                'rstat'  => $_POST['keep_rstat'] ?? '',
+                'rdate'  => $_POST['keep_rdate'] ?? '',
+                'rq'     => $_POST['keep_rq'] ?? '',
+                'ret_ok' => 'rejected',
+            ]));
+            header('Location: profile.php?' . $qs);
+            exit;
+        }
+    } elseif ($action === 'admin_revert_return' && $isAdmin) {
+        $tab      = 'konfirmasi';
+        $returnId = (int) ($_POST['id_return'] ?? 0);
+
+        $retRow = db_query(
+            'SELECT id_return, id_rental, status_retur FROM returns WHERE id_return = ? LIMIT 1',
+            [$returnId]
+        )->fetch();
+
+        if (!$retRow) {
+            $errors[] = 'Data pengajuan pengembalian tidak ditemukan.';
+        } else {
+            global $pdo;
+            $pdo->beginTransaction();
+            try {
+                if ($retRow['status_retur'] === 'selesai') {
+                    $rentItems = db_query(
+                        'SELECT id_variant, qty FROM rental_items WHERE id_rental = ?',
+                        [(int) $retRow['id_rental']]
+                    )->fetchAll();
+
+                    foreach ($rentItems as $ri) {
+                        db_query(
+                            'UPDATE product_variants
+                             SET stok_tersedia = GREATEST(0, CAST(stok_tersedia AS SIGNED) - ?)
+                             WHERE id_variant = ?',
+                            [(int) $ri['qty'], (int) $ri['id_variant']]
+                        );
+                    }
+                }
+
+                db_query(
+                    'UPDATE returns SET status_retur = ? WHERE id_return = ?',
+                    ['menunggu_pengecekan', $returnId]
+                );
+
+                db_query(
+                    'UPDATE rentals SET status_sewa = ? WHERE id_rental = ?',
+                    ['sedang_disewa', (int) $retRow['id_rental']]
+                );
+
+                $pdo->commit();
+                $qs = http_build_query(array_filter([
+                    'tab'    => 'konfirmasi',
+                    'rstat'  => $_POST['keep_rstat'] ?? '',
+                    'rdate'  => $_POST['keep_rdate'] ?? '',
+                    'rq'     => $_POST['keep_rq'] ?? '',
+                    'ret_ok' => 'reverted',
+                ]));
+                header('Location: profile.php?' . $qs);
+                exit;
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                $errors[] = 'Gagal membatalkan status pengembalian.';
+            }
+        }
     }
 }
 
@@ -586,7 +764,7 @@ if ($errors) {
 }
 
 // =========================================================
-// DATA ADMIN: TAB PRODUK (LIST / ADD / EDIT)
+// DATA ADMIN: TAB PRODUK (LIST / ADD / EDIT) & KONFIRMASI
 // =========================================================
 $statTotalProduk     = '0';
 $statStokTersedia    = '0';
@@ -595,6 +773,9 @@ $statStokHabis       = '0';
 $stockTabSemuaCls    = 'stock-filter-tab';
 $stockTabMenipisCls  = 'stock-filter-tab';
 $stockTabHabisCls    = 'stock-filter-tab';
+$stockTabSemuaUrl    = 'profile.php?tab=produk';
+$stockTabMenipisUrl  = 'profile.php?tab=produk&amp;stock=menipis';
+$stockTabHabisUrl    = 'profile.php?tab=produk&amp;stock=habis';
 $adminCatOptions     = '<option value="">Semua Kategori</option>';
 $adminSearchQ        = '';
 $adminProductRows    = '';
@@ -604,6 +785,20 @@ $productSuccessHtml  = '';
 $editProdId          = '';
 $editProdImage       = '';
 $editVariantsHtml    = '';
+
+$retTabMenungguCls = 'ret-filter-tab';
+$retTabSelesaiCls  = 'ret-filter-tab';
+$retTabDitolakCls  = 'ret-filter-tab';
+$retCountMenunggu  = '0';
+$retCountSelesai   = '0';
+$retCountDitolak   = '0';
+$retTabMenungguUrl = 'profile.php?tab=konfirmasi';
+$retTabSelesaiUrl  = 'profile.php?tab=konfirmasi&amp;rstat=selesai';
+$retTabDitolakUrl  = 'profile.php?tab=konfirmasi&amp;rstat=ditolak';
+$retSearchQ        = '';
+$retDateFilter     = '';
+$retActiveRstat    = 'menunggu';
+$adminReturnCards  = '';
 
 if ($isAdmin) {
     $allCategories = db_query('SELECT id_category, nama_kategori, slug_kategori FROM categories ORDER BY id_category ASC')->fetchAll();
@@ -623,10 +818,10 @@ if ($isAdmin) {
              GROUP BY p.id_product'
         )->fetchAll();
 
-        $cntTotal   = count($statsRows);
-        $cntAvail   = 0;
-        $cntLow     = 0;
-        $cntEmpty   = 0;
+        $cntTotal = count($statsRows);
+        $cntAvail = 0;
+        $cntLow   = 0;
+        $cntEmpty = 0;
         foreach ($statsRows as $sr) {
             $st = (int) $sr['total_stok'];
             if ($st <= 0) {
@@ -845,12 +1040,254 @@ if ($isAdmin) {
             $adminFormBadgeOpts .= '<option value="' . e($bVal) . '"' . $sel . '>' . e($bLabel) . '</option>';
         }
     }
+
+    if ($tab === 'konfirmasi') {
+        $retActiveRstat = $_GET['rstat'] ?? 'menunggu';
+        if (!in_array($retActiveRstat, ['menunggu', 'selesai', 'ditolak'], true)) {
+            $retActiveRstat = 'menunggu';
+        }
+
+        $retSearchQ    = trim($_GET['rq'] ?? '');
+        $retDateFilter = trim($_GET['rdate'] ?? '');
+        if ($retDateFilter !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $retDateFilter)) {
+            $retDateFilter = '';
+        }
+
+        $retTabMenungguCls .= ($retActiveRstat === 'menunggu') ? ' is-active' : '';
+        $retTabSelesaiCls  .= ($retActiveRstat === 'selesai') ? ' is-active' : '';
+        $retTabDitolakCls  .= ($retActiveRstat === 'ditolak') ? ' is-active' : '';
+
+        $buildRetTabUrl = static function (string $targetStat) use ($retDateFilter, $retSearchQ): string {
+            $params = ['tab' => 'konfirmasi'];
+            if ($targetStat !== 'menunggu') {
+                $params['rstat'] = $targetStat;
+            }
+            if ($retDateFilter !== '') {
+                $params['rdate'] = $retDateFilter;
+            }
+            if ($retSearchQ !== '') {
+                $params['rq'] = $retSearchQ;
+            }
+            return 'profile.php?' . http_build_query($params);
+        };
+
+        $retTabMenungguUrl = $buildRetTabUrl('menunggu');
+        $retTabSelesaiUrl  = $buildRetTabUrl('selesai');
+        $retTabDitolakUrl  = $buildRetTabUrl('ditolak');
+
+        $baseWhere  = [];
+        $baseValues = [];
+        if ($retDateFilter !== '') {
+            $baseWhere[]  = 'DATE(ret.tanggal_kembali_aktual) = ?';
+            $baseValues[] = $retDateFilter;
+        }
+        if ($retSearchQ !== '') {
+            $baseWhere[]  = '(r.kode_transaksi LIKE ? OR u.nama_lengkap LIKE ? OR u.no_hp LIKE ?)';
+            $like = '%' . $retSearchQ . '%';
+            $baseValues[] = $like;
+            $baseValues[] = $like;
+            $baseValues[] = $like;
+        }
+
+        $baseWhereSql = $baseWhere ? ('WHERE ' . implode(' AND ', $baseWhere)) : '';
+        $countRows = db_query(
+            "SELECT ret.status_retur, COUNT(*) AS cnt
+             FROM returns ret
+             JOIN rentals r ON r.id_rental = ret.id_rental
+             JOIN users u ON u.id_user = r.id_user
+             $baseWhereSql
+             GROUP BY ret.status_retur",
+            $baseValues
+        )->fetchAll();
+
+        $cMenunggu = 0;
+        $cSelesai  = 0;
+        $cDitolak  = 0;
+        foreach ($countRows as $cr) {
+            if ($cr['status_retur'] === 'menunggu_pengecekan') {
+                $cMenunggu = (int) $cr['cnt'];
+            } elseif ($cr['status_retur'] === 'selesai') {
+                $cSelesai = (int) $cr['cnt'];
+            } elseif ($cr['status_retur'] === 'komplain') {
+                $cDitolak = (int) $cr['cnt'];
+            }
+        }
+        $retCountMenunggu = (string) $cMenunggu;
+        $retCountSelesai  = (string) $cSelesai;
+        $retCountDitolak  = (string) $cDitolak;
+
+        $dbStatusMap = [
+            'menunggu' => 'menunggu_pengecekan',
+            'selesai'  => 'selesai',
+            'ditolak'  => 'komplain',
+        ];
+        $listWhere    = $baseWhere;
+        $listValues   = $baseValues;
+        $listWhere[]  = 'ret.status_retur = ?';
+        $listValues[] = $dbStatusMap[$retActiveRstat];
+
+        $returnRows = db_query(
+            'SELECT ret.id_return, ret.id_rental, ret.tanggal_kembali_aktual, ret.kondisi_barang,
+                    ret.denda, ret.catatan_pengembalian, ret.status_retur,
+                    r.kode_transaksi, r.tanggal_mulai_sewa, r.tanggal_selesai_sewa,
+                    u.nama_lengkap, u.no_hp
+             FROM returns ret
+             JOIN rentals r ON r.id_rental = ret.id_rental
+             JOIN users u ON u.id_user = r.id_user
+             WHERE ' . implode(' AND ', $listWhere) . '
+             ORDER BY ret.tanggal_kembali_aktual DESC, ret.id_return DESC',
+            $listValues
+        )->fetchAll();
+
+        $retItemsByRental = [];
+        if ($returnRows) {
+            $rIds = array_map(static fn($row) => (int) $row['id_rental'], $returnRows);
+            $ph   = implode(',', array_fill(0, count($rIds), '?'));
+            $iRows = db_query(
+                "SELECT ri.id_rental, ri.qty, ri.harga_per_hari, p.nama_produk, p.gambar_utama
+                 FROM rental_items ri
+                 JOIN products p ON p.id_product = ri.id_product
+                 WHERE ri.id_rental IN ($ph)
+                 ORDER BY ri.id_rental_item ASC",
+                $rIds
+            )->fetchAll();
+            foreach ($iRows as $ir) {
+                $retItemsByRental[(int) $ir['id_rental']][] = $ir;
+            }
+        }
+
+        if (!$returnRows) {
+            $emptyMsg = $retDateFilter !== ''
+                ? 'Tidak ada pengajuan pengembalian pada tanggal ' . format_tanggal_indo($retDateFilter) . '.'
+                : 'Belum ada data pengajuan pengembalian barang pada kategori ini.';
+            $adminReturnCards = '<div class="rental-empty">'
+                . '<p class="rental-empty__title">' . e($emptyMsg) . '</p>'
+                . '<p class="rental-empty__sub">Pengajuan pengembalian yang dikirim customer akan otomatis muncul di sini.</p>'
+                . '</div>';
+        } else {
+            $csrfVal = e(csrf_token());
+            foreach ($returnRows as $rr) {
+                $retId         = (int) $rr['id_return'];
+                $rentId        = (int) $rr['id_rental'];
+                $items         = $retItemsByRental[$rentId] ?? [];
+                $tglKembaliFmt = format_tanggal_indo($rr['tanggal_kembali_aktual']);
+                $jatuhTempoFmt = format_tanggal_indo($rr['tanggal_selesai_sewa']);
+
+                $dueTs    = strtotime(substr((string) $rr['tanggal_selesai_sewa'], 0, 10) . ' 00:00:00');
+                $retTs    = strtotime(substr((string) $rr['tanggal_kembali_aktual'], 0, 10) . ' 00:00:00');
+                $lateDays = ($retTs > $dueTs) ? (int) floor(($retTs - $dueTs) / 86400) : 0;
+
+                $dendaVal = (float) $rr['denda'];
+                if ($dendaVal <= 0 && $lateDays > 0) {
+                    foreach ($items as $it) {
+                        $dendaVal += $lateDays * (float) $it['harga_per_hari'] * (int) $it['qty'];
+                    }
+                }
+
+                if ($lateDays > 0 || $dendaVal > 0) {
+                    $dendaCls  = 'ret-card__fine is-late';
+                    $dendaText = ($lateDays > 0 ? 'Terlambat ' . $lateDays . ' Hari' : 'Terlambat') . ' · Denda: ' . rupiah($dendaVal);
+                } else {
+                    $dendaCls  = 'ret-card__fine is-ontime';
+                    $dendaText = 'Tepat Waktu · Denda: Rp 0';
+                }
+
+                if ($rr['status_retur'] === 'selesai') {
+                    $statusBadge = '<span class="ret-badge ret-badge--done">&#10003; Selesai</span>';
+                } elseif ($rr['status_retur'] === 'komplain') {
+                    $statusBadge = '<span class="ret-badge ret-badge--rejected">&#10005; Ditolak</span>';
+                } else {
+                    $statusBadge = '<span class="ret-badge ret-badge--pending">Menunggu Konfirmasi</span>';
+                }
+
+                $itemsHtml  = '';
+                $totalItems = count($items);
+                foreach ($items as $idx => $it) {
+                    $extraCls = ($idx >= 3) ? ' ret-item-row--extra is-hidden' : '';
+                    $itemsHtml .= '<div class="ret-item-row' . $extraCls . '">'
+                        . '<div class="ret-item-row__left">'
+                        . '<div class="ret-item-row__thumb"><img src="' . e(img_path($it['gambar_utama'])) . '" alt="' . e($it['nama_produk']) . '" /></div>'
+                        . '<span class="ret-item-row__name">' . e($it['nama_produk']) . ' &#8212; ' . (int) $it['qty'] . ' unit</span>'
+                        . '</div>'
+                        . '<span class="ret-item-row__due">Jatuh tempo: ' . e($jatuhTempoFmt) . '</span>'
+                        . '</div>';
+                }
+
+                $toggleMoreHtml = '';
+                if ($totalItems > 3) {
+                    $hiddenCnt = $totalItems - 3;
+                    $toggleMoreHtml = '<button type="button" class="ret-show-more-btn" data-more-label="Show more (+' . $hiddenCnt . ' barang lainnya) &#9662;" data-less-label="Show less &#9652;">'
+                        . 'Show more (+' . $hiddenCnt . ' barang lainnya) &#9662;'
+                        . '</button>';
+                }
+
+                $hiddenKeepInputs = '<input type="hidden" name="csrf" value="' . $csrfVal . '" />'
+                    . '<input type="hidden" name="id_return" value="' . $retId . '" />'
+                    . '<input type="hidden" name="keep_rstat" value="' . e($retActiveRstat) . '" />'
+                    . '<input type="hidden" name="keep_rdate" value="' . e($retDateFilter) . '" />'
+                    . '<input type="hidden" name="keep_rq" value="' . e($retSearchQ) . '" />';
+
+                if ($rr['status_retur'] === 'menunggu_pengecekan') {
+                    $rightActionHtml = '<div class="ret-card__btns">'
+                        . '<form action="profile.php?tab=konfirmasi" method="post" class="ret-inline-form">'
+                        . $hiddenKeepInputs
+                        . '<input type="hidden" name="action" value="admin_reject_return" />'
+                        . '<button type="submit" class="ret-btn ret-btn--reject">Tolak</button>'
+                        . '</form>'
+                        . '<form action="profile.php?tab=konfirmasi" method="post" class="ret-inline-form">'
+                        . $hiddenKeepInputs
+                        . '<input type="hidden" name="action" value="admin_confirm_return" />'
+                        . '<button type="submit" class="ret-btn ret-btn--confirm">&#10003; Konfirmasi</button>'
+                        . '</form>'
+                        . '</div>';
+                } elseif ($rr['status_retur'] === 'selesai') {
+                    $rightActionHtml = '<div class="ret-card__status-note">'
+                        . '<span class="ret-note--done">Dikonfirmasi &#8226; ' . e($tglKembaliFmt) . '</span>'
+                        . '<form action="profile.php?tab=konfirmasi" method="post" class="ret-inline-form">'
+                        . $hiddenKeepInputs
+                        . '<input type="hidden" name="action" value="admin_revert_return" />'
+                        . '<button type="submit" class="ret-link-btn">Batalkan</button>'
+                        . '</form>'
+                        . '</div>';
+                } else {
+                    $rightActionHtml = '<div class="ret-card__status-note">'
+                        . '<span class="ret-note--rejected">Pengajuan pengembalian ditolak</span>'
+                        . '<form action="profile.php?tab=konfirmasi" method="post" class="ret-inline-form">'
+                        . $hiddenKeepInputs
+                        . '<input type="hidden" name="action" value="admin_confirm_return" />'
+                        . '<button type="submit" class="ret-link-btn">Selesaikan</button>'
+                        . '</form>'
+                        . '</div>';
+                }
+
+                $adminReturnCards .= '<div class="ret-card" data-search="' . e(strtolower($rr['kode_transaksi'] . ' ' . $rr['nama_lengkap'] . ' ' . $rr['no_hp'])) . '">'
+                    . '<div class="ret-card__head">'
+                    . '<div>'
+                    . '<div class="ret-card__title-line">'
+                    . '<span class="ret-card__code">#' . e($rr['kode_transaksi']) . '</span>'
+                    . '<span class="ret-card__customer">' . e($rr['nama_lengkap']) . ' (' . e($rr['no_hp']) . ')</span>'
+                    . '</div>'
+                    . '<p class="ret-card__subdate">Tgl Pengembalian: ' . e($tglKembaliFmt) . '</p>'
+                    . '</div>'
+                    . $statusBadge
+                    . '</div>'
+                    . '<div class="ret-card__items">' . $itemsHtml . '</div>'
+                    . $toggleMoreHtml
+                    . '<div class="ret-card__foot">'
+                    . '<span class="' . $dendaCls . '">' . e($dendaText) . '</span>'
+                    . $rightActionHtml
+                    . '</div>'
+                    . '</div>';
+            }
+        }
+    }
 }
 
 // =========================================================
 // DATA CUSTOMER: RIWAYAT SEWA & PENGEMBALIAN ALAT
 // =========================================================
 $riwayatListHtml      = '';
+$riwayatAlertHtml     = '';
 $filterSemuaCls       = 'rental-filter__item';
 $filterDisewaCls      = 'rental-filter__item';
 $filterMenungguCls    = 'rental-filter__item';
@@ -902,18 +1339,36 @@ if ($isCustomer) {
     }
 
     $filteredRentals = [];
+    $rejectedCodes   = [];
     foreach ($rentals as $r) {
         if ($r['status_sewa'] === 'dibatalkan') {
             continue;
         }
-        $isDone = ($r['status_sewa'] === 'selesai' || ($r['status_retur'] ?? '') === 'selesai');
-        $isWaitingReturn = (!$isDone && !empty($r['id_return']));
-        $uiStatus = $isDone ? 'selesai' : ($isWaitingReturn ? 'menunggu_pengembalian' : 'sedang_disewa');
+        $isDone          = ($r['status_sewa'] === 'selesai' || ($r['status_retur'] ?? '') === 'selesai');
+        $isRejected      = (!$isDone && ($r['status_retur'] ?? '') === 'komplain');
+        $isWaitingReturn = (!$isDone && !$isRejected && !empty($r['id_return']));
+        $uiStatus        = $isDone ? 'selesai' : ($isRejected ? 'ditolak' : ($isWaitingReturn ? 'menunggu_pengembalian' : 'sedang_disewa'));
         $r['_ui_status'] = $uiStatus;
 
-        if ($statusFilter === 'semua' || $statusFilter === $uiStatus) {
+        if ($isRejected) {
+            $rejectedCodes[] = $r['kode_transaksi'];
+        }
+
+        if (
+            $statusFilter === 'semua'
+            || $statusFilter === $uiStatus
+            || ($statusFilter === 'menunggu_pengembalian' && $uiStatus === 'ditolak')
+        ) {
             $filteredRentals[] = $r;
         }
+    }
+
+    if ($rejectedCodes) {
+        $riwayatAlertHtml = '<div class="profile-alert profile-alert--error">'
+            . '<strong>Notifikasi Pengembalian Ditolak:</strong> Pengajuan pengembalian untuk transaksi <strong>'
+            . e(implode(', ', $rejectedCodes))
+            . '</strong> ditolak oleh admin. Silakan datang ke toko CampRent untuk pemeriksaan alat lalu klik <em>Ajukan Ulang</em>.'
+            . '</div>';
     }
 
     if (!$filteredRentals) {
@@ -924,12 +1379,15 @@ if ($isCustomer) {
             . '</div>';
     } else {
         foreach ($filteredRentals as $r) {
-            $rid = (int) $r['id_rental'];
+            $rid   = (int) $r['id_rental'];
             $items = $rentalItemsById[$rid] ?? [];
 
             if ($r['_ui_status'] === 'selesai') {
                 $badgeCls  = 'rental-badge rental-badge--done';
                 $badgeText = 'Selesai';
+            } elseif ($r['_ui_status'] === 'ditolak') {
+                $badgeCls  = 'rental-badge rental-badge--rejected';
+                $badgeText = 'Pengembalian Ditolak';
             } elseif ($r['_ui_status'] === 'menunggu_pengembalian') {
                 $badgeCls  = 'rental-badge rental-badge--pending';
                 $badgeText = 'Menunggu Pengembalian';
@@ -952,6 +1410,8 @@ if ($isCustomer) {
             $actionBtnHtml = '';
             if ($r['_ui_status'] === 'sedang_disewa') {
                 $actionBtnHtml = '<a href="profile.php?tab=pengembalian&amp;id_rental=' . $rid . '" class="profile-btn profile-btn--primary">Kembalikan Alat</a>';
+            } elseif ($r['_ui_status'] === 'ditolak') {
+                $actionBtnHtml = '<a href="profile.php?tab=pengembalian&amp;id_rental=' . $rid . '" class="profile-btn profile-btn--primary">Ajukan Ulang</a>';
             } elseif ($r['_ui_status'] === 'menunggu_pengembalian') {
                 $actionBtnHtml = '<a href="profile.php?tab=pengembalian&amp;id_rental=' . $rid . '" class="profile-btn profile-btn--outline">Detail Pengembalian</a>';
             }
@@ -982,15 +1442,22 @@ if ($isCustomer) {
     ));
 
     if ($activeRentals) {
-        $hasActiveReturn  = true;
-        $requestedId      = (int) ($_GET['id_rental'] ?? 0);
-        $selectedRental   = $activeRentals[0];
+        $hasActiveReturn = true;
+        $requestedId     = (int) ($_GET['id_rental'] ?? 0);
+        $selectedRental  = $activeRentals[0];
 
         foreach ($activeRentals as $ar) {
             if ((int) $ar['id_rental'] === $requestedId) {
                 $selectedRental = $ar;
                 break;
             }
+        }
+
+        if ($tab === 'pengembalian' && ($selectedRental['status_retur'] ?? '') === 'komplain' && $alertHtml === '') {
+            $alertHtml = '<div class="profile-alert profile-alert--error">'
+                . 'Pengajuan pengembalian sebelumnya untuk <strong>' . e($selectedRental['kode_transaksi']) . '</strong> ditolak oleh admin. '
+                . 'Silakan pastikan kelengkapan/kondisi alat di toko lalu tekan <strong>Konfirmasi Pengembalian</strong> untuk mengajukan ulang.'
+                . '</div>';
         }
 
         $selectedRentalId = (int) $selectedRental['id_rental'];
@@ -1119,12 +1586,9 @@ show_page('profile', [
     'stock_tab_semua_cls'     => $stockTabSemuaCls,
     'stock_tab_menipis_cls'   => $stockTabMenipisCls,
     'stock_tab_habis_cls'     => $stockTabHabisCls,
-    'stock_tab_semua_cls'     => $stockTabSemuaCls,
-    'stock_tab_menipis_cls'   => $stockTabMenipisCls,
-    'stock_tab_habis_cls'     => $stockTabHabisCls,
-    'stock_tab_semua_url'     => $stockTabSemuaUrl ?? 'profile.php?tab=produk',
-    'stock_tab_menipis_url'   => $stockTabMenipisUrl ?? 'profile.php?tab=produk&stock=menipis',
-    'stock_tab_habis_url'     => $stockTabHabisUrl ?? 'profile.php?tab=produk&stock=habis',
+    'stock_tab_semua_url'     => $stockTabSemuaUrl,
+    'stock_tab_menipis_url'   => $stockTabMenipisUrl,
+    'stock_tab_habis_url'     => $stockTabHabisUrl,
     'admin_cat_options'       => $adminCatOptions,
     'admin_search_q'          => $adminSearchQ,
     'admin_product_rows'      => $adminProductRows,
@@ -1146,9 +1610,23 @@ show_page('profile', [
     'filter_menunggu_cls'     => $filterMenungguCls,
     'filter_selesai_cls'      => $filterSelesaiCls,
     'riwayat_list_html'       => $riwayatListHtml,
+    'riwayat_alert_html'      => $riwayatAlertHtml,
     'selected_rental_id'      => (string) $selectedRentalId,
     'return_kode_html'        => $returnKodeHtml,
     'return_calc_date'        => $returnCalcDate,
     'return_items_html'       => $returnItemsHtml,
     'return_total_denda_fmt'  => $returnTotalDendaFmt,
+    'ret_tab_menunggu_cls'    => $retTabMenungguCls,
+    'ret_tab_selesai_cls'     => $retTabSelesaiCls,
+    'ret_tab_ditolak_cls'     => $retTabDitolakCls,
+    'ret_tab_menunggu_url'    => $retTabMenungguUrl,
+    'ret_tab_selesai_url'     => $retTabSelesaiUrl,
+    'ret_tab_ditolak_url'     => $retTabDitolakUrl,
+    'ret_count_menunggu'      => $retCountMenunggu,
+    'ret_count_selesai'       => $retCountSelesai,
+    'ret_count_ditolak'       => $retCountDitolak,
+    'ret_active_rstat'        => $retActiveRstat,
+    'ret_date_filter'         => $retDateFilter,
+    'ret_search_q'            => $retSearchQ,
+    'admin_return_cards'      => $adminReturnCards,
 ], $pageTitle, '', '');

@@ -112,6 +112,27 @@ function notify_checkout_success($idUser, $idRental, $kodeTransaksi, $totalBayar
 }
 
 /**
+ * Creates a user-specific notification when a return request is rejected by admin.
+ */
+function notify_return_rejected($idUser, $idRental, $kodeTransaksi)
+{
+    ensure_notifications_schema();
+
+    $idUser   = (int) $idUser;
+    $idRental = (int) $idRental;
+    if ($idUser <= 0 || $idRental <= 0) {
+        return 0;
+    }
+
+    $title   = 'Pengembalian Ditolak #' . $kodeTransaksi;
+    $message = 'Pengajuan pengembalian untuk transaksi ' . $kodeTransaksi
+        . ' ditolak oleh admin. Silakan datang ke toko CampRent untuk pengecekan alat lalu ajukan ulang.';
+    $linkUrl = 'profile.php?tab=riwayat&highlight=' . $idRental . '#rental-' . $idRental;
+
+    return create_notification($idUser, 'info', $title, $message, $linkUrl, $idRental);
+}
+
+/**
  * Creates a broadcast notification when a new product becomes available.
  */
 function notify_new_product($product)
