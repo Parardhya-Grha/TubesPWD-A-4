@@ -86,6 +86,9 @@ function menu_url($slug)
     if ($slug == '/support') {
         return 'support.php';
     }
+    if ($slug == '/faq') {
+    return 'faq.php';
+    }
     return '#';     // pages that do not exist yet
 }
 
