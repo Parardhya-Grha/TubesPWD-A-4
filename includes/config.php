@@ -29,6 +29,7 @@ const ASSET = [
     'arrow'      => 'Images/arrow_back_ios.svg',
     'arrow_back' => 'Images/arrow-back.svg',
     'hero'       => 'Images/camp.jpg',
+    'hero2'      => 'Images/Login-Image.svg',
     'qris'       => 'Images/qris-qweh.jpeg',
     'instagram'  => 'Images/Instagram--Streamline-Atlas 1.svg',
     'whatsapp'   => 'Images/Whatsapp--Streamline-Atlas 1.svg',

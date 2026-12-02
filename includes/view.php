@@ -296,6 +296,10 @@ function show_page($page, $data, $title, $active_menu, $search_text)
 
     $cart_total = cart_count();
 
+    $userId            = current_user_id();
+    $notifications     = get_user_notifications($userId, 20);
+    $notifUnreadCount  = unread_notifications_count($userId);
+
     $profile           = is_logged_in() ? current_user_profile() : null;
     $user_name         = $profile ? (string) $profile['nama_lengkap'] : (string) ($_SESSION['nama_lengkap'] ?? '');
     $user_avatar       = $profile ? avatar_path($profile['foto_profil'] ?? '') : '';
@@ -304,22 +308,28 @@ function show_page($page, $data, $title, $active_menu, $search_text)
 
     header('Content-Type: text/html; charset=UTF-8');
     echo render('layout', [
-        'asset'         => ASSET,
-        'title'         => $title,
-        'menu'          => $menu,
-        'search_text'   => $search_text,
-        'cart_count'    => $cart_total,
-        'cart_empty'    => ($cart_total <= 0),
-        'is_logged_in'      => is_logged_in(),
-        'show_nav_avatar'   => $show_nav_avatar,
-        'show_nav_initials' => $show_nav_initials,
-        'is_guest'          => !is_logged_in(),
-        'user_initials'     => user_initials(),
-        'user_avatar'       => $user_avatar,
-        'user_name'         => $user_name,
-        'toast_visible' => $toast_visible,
-        'toast_error'   => $toast_error,
-        'toast_text'    => $toast_text,
-        'content'       => $content,
+        'asset'               => ASSET,
+        'csrf'                => $data['csrf'],
+        'title'               => $title,
+        'menu'                => $menu,
+        'search_text'         => $search_text,
+        'cart_count'          => $cart_total,
+        'cart_empty'          => ($cart_total <= 0),
+        'notifications'       => $notifications,
+        'has_notifications'   => (count($notifications) > 0),
+        'notif_unread_count'  => $notifUnreadCount,
+        'notif_badge_label'   => ($notifUnreadCount > 99) ? '99+' : (string) $notifUnreadCount,
+        'notif_empty'         => ($notifUnreadCount <= 0),
+        'is_logged_in'        => is_logged_in(),
+        'show_nav_avatar'     => $show_nav_avatar,
+        'show_nav_initials'   => $show_nav_initials,
+        'is_guest'            => !is_logged_in(),
+        'user_initials'       => user_initials(),
+        'user_avatar'         => $user_avatar,
+        'user_name'           => $user_name,
+        'toast_visible'       => $toast_visible,
+        'toast_error'         => $toast_error,
+        'toast_text'          => $toast_text,
+        'content'             => $content,
     ]);
 }

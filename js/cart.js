@@ -394,6 +394,9 @@ document.addEventListener("DOMContentLoaded", function () {
           }
 
           updateNavbarBadge(0);
+          if (window.CampRentNotifications && window.CampRentNotifications.refresh) {
+            window.CampRentNotifications.refresh();
+          }
           if (qrisTxCode)   { qrisTxCode.textContent = data.kode_transaksi; }
           if (qrisStepPay)  { qrisStepPay.className = "qris-modal__body is-hidden"; }
           if (qrisStepDone) { qrisStepDone.className = "qris-modal__body qris-modal__done"; }
