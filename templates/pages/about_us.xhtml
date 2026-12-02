@@ -1,0 +1,58 @@
+  <div class="container about">
+
+    <!-- BANNER -->
+    <div class="about-hero">
+      <img class="about-hero__img" src="Images/about_hero.png" alt="" />
+      <div class="about-hero__shade"></div>
+      <div class="about-hero__text">
+        <p class="about-hero__eyebrow">CampRent &#8211; Rent Your Gear, Explore More!</p>
+        <h1 class="about-hero__title">Menemani Setiap Langkah<br />Petualangan di Alam Terbuka</h1>
+        <p class="about-hero__desc">Solusi praktis dan ekonomis bagi pendaki pemula maupun petualang<br />berpengalaman di Yogyakarta tanpa harus membeli seluruh perlengkapan sendiri.</p>
+      </div>
+    </div>
+
+    <!-- TENTANG CAMPRENT + ANGKA -->
+    <div class="about-intro">
+
+      <div class="about-card">
+        <h2 class="about-card__title">Tentang CampRent</h2>
+        <p><strong>CampRent</strong> adalah platform penyewaan alat camping dan perlengkapan outdoor yang hadir untuk memudahkan siapa saja dalam mempersiapkan kegiatan petualangan di alam terbuka. Kami menyediakan berbagai pilihan perlengkapan camping berkualitas, mulai dari tenda, sleeping bag, carrier, matras, jaket gunung, hingga sepatu trekking dengan harga sewa yang terjangkau.</p>
+        <p>Kami memahami bahwa membeli seluruh perlengkapan camping membutuhkan biaya yang tidak sedikit dan ruang penyimpanan khusus. Oleh karena itu, CampRent hadir agar siapa pun tetap dapat mendaki dan berkemah dengan nyaman, aman, dan terencana.</p>
+        <p>Karena setiap petualangan memiliki cerita, dan kami siap menjadi bagian dari perjalananmu.</p>
+        <div class="about-card__actions">
+          <a class="about-btn about-btn--navy" href="product.php">Jelajahi Perlengkapan</a>
+          <a class="about-btn about-btn--ghost" href="our_store.php">Lihat Lokasi Store</a>
+        </div>
+      </div>
+
+      <div class="about-stats">
+{{#each stats}}
+        <div class="about-stat">
+          <p class="about-stat__value">{{value}}</p>
+          <p class="about-stat__label">{{label}}{{#if label_2}}<br />{{label_2}}{{/if}}</p>
+        </div>
+{{/each}}
+      </div>
+
+    </div>
+
+    <!-- TIM CAMPRENT -->
+    <div class="about-team">
+      <h2 class="about-team__title">TIM CAMPRENT</h2>
+      <p class="about-team__sub">Orang-orang di balik pengelolaan perlengkapan, sistem booking, dan layanan penyewa CampRent.</p>
+
+      <div class="about-team__grid">
+{{#each team}}
+        <div class="about-member">
+          <span class="about-member__avatar"><img src="{{avatar}}" alt="{{name}}" /></span>
+          <div class="about-member__info">
+            <h3 class="about-member__name">{{name}}</h3>
+            <p class="about-member__role">{{role}}</p>
+            <p class="about-member__meta">{{gear_1}}<br />{{gear_2}}</p>
+          </div>
+        </div>
+{{/each}}
+      </div>
+    </div>
+
+  </div>
