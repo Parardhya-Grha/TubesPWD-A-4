@@ -3,9 +3,7 @@
    OUR STORE - CAMPRENT
 ======================================== */
 
-/* ========================================
-   CONTAINER UTAMA
-======================================== */
+/* CONTAINER UTAMA */
 
 .store-page {
     width: 100%;
@@ -49,30 +47,27 @@
     z-index: 1;
 }
 
-/* GRADIENT OVERLAY */
-
+/* GRADIENT NAVY
+   Gelap di bagian bawah, transparan di bagian atas.
+*/
 
 .store-hero__gradient {
     position: absolute;
     inset: 0;
-    display: block;
     width: 100%;
     height: 100%;
-    max-width: none;
-    object-fit: fill;
     z-index: 2;
     pointer-events: none;
 
     background: linear-gradient(
         to top,
         rgba(0, 48, 73, 0.90) 0%,
-        rgba(0, 48, 73, 0.70) 18%,
-        rgba(0, 48, 73, 0.35) 38%,
-        rgba(0, 48, 73, 0.10) 58%,
-        rgba(0, 48, 73, 0.00) 75%
+        rgba(0, 48, 73, 0.68) 20%,
+        rgba(0, 48, 73, 0.34) 42%,
+        rgba(0, 48, 73, 0.08) 62%,
+        rgba(0, 48, 73, 0) 76%
     );
 }
-
 
 /* TEKS HERO */
 
@@ -211,8 +206,7 @@
     text-align: center;
 }
 
-.store-detail p,
-.store-detail span {
+.store-detail p {
     margin: 0;
 }
 
@@ -344,6 +338,17 @@
     font-size: 9px;
     font-weight: 400;
     line-height: 1.6;
+}
+
+
+/* ========================================
+   NAVBAR ACTIVE OUR STORE
+======================================== */
+
+.header .nav a.is-active[href="our_store.php"] {
+    color: #f77f00;
+    border-bottom: 2px solid #f77f00;
+    padding-bottom: 3px;
 }
 
 
