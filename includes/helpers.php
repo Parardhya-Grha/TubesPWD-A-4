@@ -78,19 +78,26 @@ function indo_date($datetime)
 }
 
 // The menu table stores slugs like "/products". Turn them into a real page.
+
 function menu_url($slug)
 {
     if ($slug == '/products') {
         return 'product.php';
     }
+
     if ($slug == '/support') {
         return 'support.php';
     }
     if ($slug == '/faq') {
     return 'faq.php';
     }
-    return '#';     // pages that do not exist yet
+    if ($slug == '/our-store') {
+        return 'our_store.php';
+    }
+
+    return '#';
 }
+
 
 // The page the visitor is on now, e.g. "product.php?cat=tent" (used to come back after Add to Cart)
 function current_url()

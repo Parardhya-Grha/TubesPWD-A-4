@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 merge_guest_cart_to_user((int) $user['id_user']);
 
-                $redirect = 'index.php';
+                $redirect = ($user['role'] === 'admin') ? 'profile.php' : 'index.php';
                 $requestedRedirect = (string) ($_GET['redirect'] ?? $_POST['redirect'] ?? '');
                 if (in_array($requestedRedirect, ['index.php', 'cart.php', 'product.php', 'profile.php'], true)) {
                     $redirect = $requestedRedirect;
