@@ -306,7 +306,7 @@ function listing_url($f, $changes = [])
 
 /* ---------- User, cart, security token, messages ---------- */
 
-// Who is shopping? No login page yet, so we use the demo user from config.php
+// Return loggedin user ID, 0 for guest.
 function current_user_id()
 {
     if (is_logged_in()) {
@@ -504,3 +504,5 @@ function print_carousel($title, $class_name, $products)
 function print_review($r){
     include __DIR__ . '/../templates/partials/review.xhtml';
 }
+
+require_once __DIR__ . '/notifications.php';

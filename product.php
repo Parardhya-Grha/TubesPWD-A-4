@@ -7,12 +7,22 @@ require_once __DIR__ . '/includes/view.php';
 // ----- Step 1: filters from the address bar -----
 $f = read_filters();
 $page = current_page();
+$highlight_id = (int) get_text('highlight');
 
 // ----- Step 2: data from the database -----
 $total = count_products($f);                          // how many products match
 $total_pages = ceil($total / PER_PAGE);               // 30 products / 12 per page = 3 pages
 if ($total_pages < 1) {
     $total_pages = 1;
+}
+if ($highlight_id > 0 && !has_filters($f) && get_text('page') === '' && $total > 0) {
+    $all_ids = db_query(
+        'SELECT p.id_product FROM products p ORDER BY ' . $SORTS[$f['sort']][1]
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $found_idx = array_search((string) $highlight_id, array_map('strval', $all_ids), true);
+    if ($found_idx !== false) {
+        $page = (int) floor($found_idx / PER_PAGE) + 1;
+    }
 }
 if ($page > $total_pages) {
     $page = $total_pages;                             // e.g. ?page=99 -> show the last page

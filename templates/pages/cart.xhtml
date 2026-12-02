@@ -140,7 +140,7 @@
     </div>
   </div>
 
-  <!-- CARD 3: NOTES & SUMMARY (QRIS ONLY) -->
+  <!-- CARD 3: NOTES & SUMMARY -->
   <div class="cart-card">
     <div class="cart-bottom-grid">
       <div class="cart-notes">
@@ -198,7 +198,7 @@
   </div>
   {{/if}}
 
-  <!-- QRIS PAYMENT POPUP MODAL -->
+  <!-- QRIS PAYMENT POPUP -->
   <div id="qris-modal" class="qris-modal" aria-hidden="true">
     <div id="qris-backdrop" class="qris-modal__backdrop"></div>
     <div class="qris-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="qris-modal-title">
@@ -217,11 +217,6 @@
         </div>
 
         <div class="qris-modal__code">
-          <!-- =====================================================================
-               MANUAL QRIS IMAGE INSERTION POINT:
-               Insert or replace the QRIS image path (src="...") or custom QRIS
-               markup right below this comment.
-               ===================================================================== -->
           <img src="{{asset.qris}}" alt="QRIS CampRent Payment" class="qris-modal__img" />
         </div>
 

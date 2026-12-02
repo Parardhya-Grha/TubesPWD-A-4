@@ -6,7 +6,12 @@
       <div class="profile-sidebar">
         <div class="profile-sidebar__user">
           <div class="profile-sidebar__avatar">{{{mini_avatar_html}}}</div>
-          <span class="profile-sidebar__username">{{username}}</span>
+          <div class="profile-sidebar__user-meta">
+            <span class="profile-sidebar__username">{{username}}</span>
+            {{#if is_admin}}
+            <span class="profile-role-badge">Admin Toko</span>
+            {{/if}}
+          </div>
         </div>
 
         <div class="profile-sidebar__divider"></div>
@@ -22,16 +27,31 @@
           </div>
         </div>
 
+        {{#if is_admin}}
+        <div class="profile-sidebar__group">
+          <div class="profile-sidebar__heading">
+            <span class="p-ico p-ico--box"></span>
+            <span>Menu Admin</span>
+          </div>
+          <div class="profile-subnav">
+            <a href="profile.php?tab=produk" class="{{nav_produk_class}}">Produk</a>
+            <a href="profile.php?tab=konfirmasi" class="{{nav_konfirmasi_class}}">Konfirmasi Pengembalian</a>
+          </div>
+        </div>
+        {{/if}}
+
+        {{#if is_customer}}
         <div class="profile-sidebar__group">
           <div class="profile-sidebar__heading">
             <span class="p-ico p-ico--bag"></span>
             <span>Aktivitas Sewa</span>
           </div>
           <div class="profile-subnav">
-            <a href="cart.php" class="profile-subnav__item">Riwayat Sewa</a>
-            <a href="cart.php" class="profile-subnav__item">Pengembalian Alat</a>
+            <a href="profile.php?tab=riwayat" class="{{nav_riwayat_class}}">Riwayat Sewa</a>
+            <a href="profile.php?tab=pengembalian" class="{{nav_pengembalian_class}}">Pengembalian Alat</a>
           </div>
         </div>
+        {{/if}}
 
         <div class="profile-sidebar__divider"></div>
 
@@ -46,7 +66,7 @@
       <!-- KARTU PUTIH UTAMA -->
       <div class="profile-card">
 
-        <!-- MODE BACA SAJA -->
+        <!-- MODE BACA SAJA (USER & ADMIN) -->
         {{#if is_view_mode}}
         <div class="profile-card__head">
           <h1 class="profile-card__title">Profil Saya</h1>
@@ -95,7 +115,7 @@
         </div>
         {{/if}}
 
-        <!-- MODE EDIT PROFIL -->
+        <!-- MODE EDIT PROFIL (USER & ADMIN) -->
         {{#if is_edit_mode}}
         <div class="profile-card__head">
           <h1 class="profile-card__title">Profil Saya</h1>
@@ -157,37 +177,465 @@
         </form>
         {{/if}}
 
-        <!-- TAB UBAH PASSWORD -->
+        <!-- TAB UBAH PASSWORD (USER & ADMIN) -->
         {{#if is_password_tab}}
         <div class="profile-card__head">
           <h1 class="profile-card__title">Ubah Password</h1>
-          <p class="profile-card__desc">Untuk keamanan akun Anda, mohon untuk tidak menyebarkan password Anda ke orang lain.</p>
+          <p class="profile-card__desc">Lindungi akun Anda dengan password yang kuat dan tidak mudah ditebak.</p>
         </div>
 
         {{{alert_html}}}
 
-        <form action="profile.php?tab=password" method="post">
+        <form id="password-change-form" action="profile.php?tab=password" method="post">
           <div class="profile-fields profile-fields--narrow">
             <input type="hidden" name="csrf" value="{{csrf}}" />
             <input type="hidden" name="action" value="change_password" />
 
             <div class="profile-field">
               <label for="prof-curr-pass">Password Saat Ini</label>
-              <input id="prof-curr-pass" type="password" name="current_password" title="Password Saat Ini" />
+              <div class="password-input-wrap">
+                <input id="prof-curr-pass" type="password" name="current_password" title="Password Saat Ini" />
+                <button type="button" class="password-toggle" title="Tampilkan password"></button>
+              </div>
             </div>
 
             <div class="profile-field">
               <label for="prof-new-pass">Password Baru</label>
-              <input id="prof-new-pass" type="password" name="new_password" title="Password Baru" />
+              <div class="password-input-wrap">
+                <input id="prof-new-pass" type="password" name="new_password" title="Password Baru" />
+                <button type="button" class="password-toggle" title="Tampilkan password"></button>
+              </div>
             </div>
 
             <div class="profile-field">
-              <label for="prof-conf-pass">Konfirmasi Password</label>
-              <input id="prof-conf-pass" type="password" name="confirm_password" title="Konfirmasi Password" />
+              <label for="prof-conf-pass">Konfirmasi Password Baru</label>
+              <div class="password-input-wrap">
+                <input id="prof-conf-pass" type="password" name="confirm_password" title="Konfirmasi Password Baru" />
+                <button type="button" class="password-toggle" title="Tampilkan password"></button>
+              </div>
+            </div>
+
+            <div class="profile-field profile-field--hint">
+              <span class="profile-field__spacer"></span>
+              <p class="password-hint">Gunakan minimal 6 karakter, kombinasi huruf, angka, dan simbol.</p>
             </div>
 
             <div class="profile-actions">
               <button type="submit" class="profile-btn profile-btn--primary">Simpan Password</button>
+            </div>
+          </div>
+        </form>
+        {{/if}}
+
+        <!-- TAB PRODUK ADMIN (PANTAU STOK & EDIT PRODUK) -->
+        {{#if is_produk_list_tab}}
+        <div class="profile-card__head profile-card__head--split">
+          <div>
+            <h1 class="profile-card__title">Produk</h1>
+            <p class="profile-card__desc">Pantau ketersediaan stok alat, edit detail produk, dan tambahkan produk baru ke katalog CampRent.</p>
+          </div>
+          <a href="profile.php?tab=produk&amp;mode=add" class="profile-btn profile-btn--primary">+ Tambah Produk</a>
+        </div>
+
+        {{{product_success_html}}}
+        {{{alert_html}}}
+
+        <!-- 4 Kartu Ringkasan Stok -->
+        <div class="stock-stats">
+          <div class="stock-stat-card">
+            <span class="stock-stat-card__label">Total Produk</span>
+            <span class="stock-stat-card__val">{{stat_total_produk}}</span>
+          </div>
+          <div class="stock-stat-card">
+            <span class="stock-stat-card__label">Stok Tersedia</span>
+            <span class="stock-stat-card__val stock-stat-card__val--green">{{stat_stok_tersedia}}</span>
+          </div>
+          <div class="stock-stat-card">
+            <span class="stock-stat-card__label">Stok Menipis (&#8804; 5)</span>
+            <span class="stock-stat-card__val stock-stat-card__val--orange">{{stat_stok_menipis}}</span>
+          </div>
+          <div class="stock-stat-card">
+            <span class="stock-stat-card__label">Stok Habis</span>
+            <span class="stock-stat-card__val stock-stat-card__val--red">{{stat_stok_habis}}</span>
+          </div>
+        </div>
+
+        <!-- Bar Filter & Pencarian Real-Time -->
+        <div class="stock-toolbar">
+          <div class="stock-filter-tabs">
+            <a href="{{stock_tab_semua_url}}" class="{{stock_tab_semua_cls}}">Semua</a>
+            <a href="{{stock_tab_menipis_url}}" class="{{stock_tab_menipis_cls}}">Stok Menipis</a>
+            <a href="{{stock_tab_habis_url}}" class="{{stock_tab_habis_cls}}">Habis</a>
+          </div>
+
+          <form id="admin-stock-filter-form" class="stock-search-form" action="profile.php" method="get">
+            <div class="stock-search-form__inner">
+              <input type="hidden" name="tab" value="produk" />
+              <select id="admin-stock-cat-select" name="cat" class="stock-cat-select" title="Filter Kategori">
+                {{{admin_cat_options}}}
+              </select>
+              <div class="stock-search-box">
+                <input id="admin-stock-search-input" type="text" name="q" value="{{admin_search_q}}" title="Cari nama produk atau brand" />
+                <button type="submit" class="stock-search-btn" title="Cari">Cari</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tabel Daftar Produk -->
+        <div class="stock-table">
+          <div class="stock-table__head">
+            <span>Produk</span>
+            <span>Kategori</span>
+            <span>Varian Warna</span>
+            <span>Harga / Hari</span>
+            <span>Status Stok</span>
+            <span>Aksi</span>
+          </div>
+          {{{admin_product_rows}}}
+          <div id="admin-stock-live-empty" class="rental-empty is-hidden">
+            <p class="rental-empty__title">Produk tidak ditemukan.</p>
+            <p class="rental-empty__sub">Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
+          </div>
+        </div>
+        {{/if}}
+
+        <!-- TAB TAMBAH PRODUK BARU (ADMIN) -->
+        {{#if is_produk_add_tab}}
+        <div class="profile-card__head profile-card__head--split">
+          <div>
+            <h1 class="profile-card__title">Tambah Produk Baru</h1>
+            <p class="profile-card__desc">Lengkapi detail perlengkapan outdoor dan stok awal untuk ditampilkan di halaman katalog.</p>
+          </div>
+          <a href="product.php" class="profile-btn profile-btn--outline">Ke Katalog</a>
+        </div>
+
+        {{{alert_html}}}
+
+        <form id="admin-add-product-form" action="profile.php?tab=produk&amp;mode=add" method="post" enctype="multipart/form-data">
+          <div class="add-prod-form">
+            <input type="hidden" name="csrf" value="{{csrf}}" />
+            <input type="hidden" name="action" value="add_product" />
+
+            <div class="add-prod-field">
+              <label for="prod-nama">Nama Produk</label>
+              <input id="prod-nama" type="text" name="nama_produk" value="{{prod_nama}}" title="Cth: Eiger Wanderlust 55L Carrier" />
+            </div>
+
+            <div class="add-prod-row2">
+              <div class="add-prod-field">
+                <label for="prod-cat">Kategori</label>
+                <select id="prod-cat" name="id_category" title="Pilih kategori">
+                  {{{admin_form_cat_opts}}}
+                </select>
+              </div>
+
+              <div class="add-prod-field">
+                <label for="prod-brand">Brand</label>
+                <input id="prod-brand" type="text" name="brand" value="{{prod_brand}}" title="Cth: Eiger" />
+              </div>
+            </div>
+
+            <div class="add-prod-row2">
+              <div class="add-prod-field">
+                <label for="prod-kapasitas">Kapasitas / Ukuran</label>
+                <input id="prod-kapasitas" type="text" name="kapasitas_ukuran" value="{{prod_kapasitas}}" title="Cth: 55 Liter" />
+              </div>
+
+              <div class="add-prod-field">
+                <label for="prod-harga">Harga Sewa per Hari (Rp)</label>
+                <input id="prod-harga" type="text" name="harga_per_hari" value="{{prod_harga}}" title="Cth: 40000" />
+              </div>
+            </div>
+
+            <div class="add-prod-row2">
+              <div class="add-prod-field">
+                <label for="prod-badge">Badge Produk</label>
+                <select id="prod-badge" name="badge" title="Badge Produk">
+                  {{{admin_form_badge_opts}}}
+                </select>
+              </div>
+
+              <div class="add-prod-field">
+                <label for="prod-warna">Varian Warna</label>
+                <input id="prod-warna" type="text" name="nama_warna" value="{{prod_warna}}" title="Cth: Olive Green" />
+              </div>
+            </div>
+
+            <div class="add-prod-field add-prod-field--half">
+              <label for="prod-stok">Stok Awal (Unit)</label>
+              <div class="add-prod-unit-wrap">
+                <input id="prod-stok" type="text" name="stok_awal" value="{{prod_stok_awal}}" title="Cth: 6" />
+                <span class="add-prod-unit-suffix">unit</span>
+              </div>
+            </div>
+
+            <div class="add-prod-field">
+              <label for="prod-desc">Deskripsi Produk</label>
+              <textarea id="prod-desc" name="deskripsi" rows="3" cols="50" title="Deskripsi Produk">{{prod_deskripsi}}</textarea>
+            </div>
+
+            <div class="add-prod-field">
+              <label for="prod-image-input">Foto Produk</label>
+              <div class="add-prod-dropzone">
+                <p class="add-prod-dropzone__hint">Unggah foto utama produk &#183; Maks. 2 MB &#183; Format: .JPG, .PNG, .SVG</p>
+                <input type="file" id="prod-image-input" name="product_image" />
+                <p id="prod-image-name" class="add-prod-dropzone__file">Opsional &#8212; jika kosong akan memakai ikon kategori default</p>
+              </div>
+            </div>
+
+            <div class="profile-actions">
+              <button type="submit" class="profile-btn profile-btn--primary">Simpan Produk</button>
+              <a href="profile.php?tab=produk" class="profile-btn profile-btn--outline">Batal</a>
+            </div>
+          </div>
+        </form>
+        {{/if}}
+
+        <!-- TAB EDIT PRODUK (ADMIN) -->
+        {{#if is_produk_edit_tab}}
+        <div class="profile-card__head profile-card__head--split">
+          <div>
+            <h1 class="profile-card__title">Edit Produk</h1>
+            <p class="profile-card__desc">Perbarui nama produk, kategori, harga sewa, stok varian, maupun foto produk.</p>
+          </div>
+          <a href="profile.php?tab=produk" class="profile-btn profile-btn--outline">&#8592; Kembali ke Daftar</a>
+        </div>
+
+        {{{alert_html}}}
+
+        <form id="admin-edit-product-form" action="profile.php?tab=produk&amp;mode=edit&amp;id_product={{edit_prod_id}}" method="post" enctype="multipart/form-data">
+          <div class="add-prod-form">
+            <input type="hidden" name="csrf" value="{{csrf}}" />
+            <input type="hidden" name="action" value="edit_product" />
+            <input type="hidden" name="id_product" value="{{edit_prod_id}}" />
+
+            <div class="add-prod-field">
+              <label for="edit-prod-nama">Nama Produk</label>
+              <input id="edit-prod-nama" type="text" name="nama_produk" value="{{prod_nama}}" title="Nama Produk" />
+            </div>
+
+            <div class="add-prod-row2">
+              <div class="add-prod-field">
+                <label for="edit-prod-cat">Kategori</label>
+                <select id="edit-prod-cat" name="id_category" title="Pilih kategori">
+                  {{{admin_form_cat_opts}}}
+                </select>
+              </div>
+
+              <div class="add-prod-field">
+                <label for="edit-prod-brand">Brand</label>
+                <input id="edit-prod-brand" type="text" name="brand" value="{{prod_brand}}" title="Brand" />
+              </div>
+            </div>
+
+            <div class="add-prod-row2">
+              <div class="add-prod-field">
+                <label for="edit-prod-kapasitas">Kapasitas / Ukuran</label>
+                <input id="edit-prod-kapasitas" type="text" name="kapasitas_ukuran" value="{{prod_kapasitas}}" title="Kapasitas / Ukuran" />
+              </div>
+
+              <div class="add-prod-field">
+                <label for="edit-prod-harga">Harga Sewa per Hari (Rp)</label>
+                <input id="edit-prod-harga" type="text" name="harga_per_hari" value="{{prod_harga}}" title="Harga Sewa per Hari" />
+              </div>
+            </div>
+
+            <div class="add-prod-row2">
+              <div class="add-prod-field">
+                <label for="edit-prod-badge">Badge Produk</label>
+                <select id="edit-prod-badge" name="badge" title="Badge Produk">
+                  {{{admin_form_badge_opts}}}
+                </select>
+              </div>
+
+              <div class="add-prod-field">
+                <label>Foto Saat Ini</label>
+                <div class="edit-prod-current-img">
+                  <img src="{{edit_prod_image}}" alt="{{prod_nama}}" />
+                  <span>{{edit_prod_image}}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="add-prod-field">
+              <label>Varian Warna &amp; Stok</label>
+              <div class="edit-variants-box">
+                {{{edit_variants_html}}}
+                <div class="edit-variant-new">
+                  <input id="edit-new-var-warna" type="text" name="new_variant_warna" value="" title="Tambah varian warna baru (opsional)" />
+                  <div class="add-prod-unit-wrap">
+                    <input id="edit-new-var-stok" type="text" name="new_variant_stok" value="" title="Stok varian baru" />
+                    <span class="add-prod-unit-suffix">unit</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="add-prod-field">
+              <label for="edit-prod-desc">Deskripsi Produk</label>
+              <textarea id="edit-prod-desc" name="deskripsi" rows="3" cols="50" title="Deskripsi Produk">{{prod_deskripsi}}</textarea>
+            </div>
+
+            <div class="add-prod-field">
+              <label for="prod-image-input">Ganti Foto Produk</label>
+              <div class="add-prod-dropzone">
+                <p class="add-prod-dropzone__hint">Unggah foto baru jika ingin mengganti foto saat ini &#183; Maks. 2 MB &#183; .JPG, .PNG, .SVG</p>
+                <input type="file" id="prod-image-input" name="product_image" />
+                <p id="prod-image-name" class="add-prod-dropzone__file">Kosongkan jika tetap menggunakan foto saat ini</p>
+              </div>
+            </div>
+
+            <div class="edit-prod-footer">
+              <div class="profile-actions">
+                <button type="submit" class="profile-btn profile-btn--primary">Simpan Perubahan</button>
+                <a href="profile.php?tab=produk" class="profile-btn profile-btn--outline">Batal</a>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <form id="admin-delete-product-form" class="delete-prod-form" action="profile.php?tab=produk&amp;mode=edit&amp;id_product={{edit_prod_id}}" method="post">
+          <div>
+            <input type="hidden" name="csrf" value="{{csrf}}" />
+            <input type="hidden" name="action" value="delete_product" />
+            <input type="hidden" name="id_product" value="{{edit_prod_id}}" />
+            <button type="submit" id="btn-delete-product" class="profile-btn profile-btn--danger">Hapus Produk</button>
+          </div>
+        </form>
+        {{/if}}
+
+        <!-- TAB KONFIRMASI PENGEMBALIAN (ADMIN) -->
+        {{#if is_konfirmasi_tab}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Konfirmasi Pengembalian Barang</h1>
+          <p class="profile-card__desc">Daftar pengajuan pengembalian alat dari customer yang menunggu keputusan admin.</p>
+        </div>
+
+        <div class="rental-empty">
+          <p class="rental-empty__title">Halaman Konfirmasi Pengembalian siap dihubungkan.</p>
+          <p class="rental-empty__sub">Gunakan menu di sidebar kiri untuk beralih ke Manajemen Produk atau Profil Admin.</p>
+          <a href="profile.php?tab=produk" class="profile-btn profile-btn--primary">Kelola Produk</a>
+        </div>
+        {{/if}}
+
+        <!-- TAB RIWAYAT SEWA (CUSTOMER) -->
+        {{#if is_riwayat_tab}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Riwayat Sewa</h1>
+          <p class="profile-card__desc">Pantau seluruh penyewaan dan kelola pengembalian perlengkapan Anda.</p>
+        </div>
+
+        <div class="rental-filters">
+          <a href="profile.php?tab=riwayat" class="{{filter_semua_cls}}">Semua</a>
+          <a href="profile.php?tab=riwayat&amp;status=sedang_disewa" class="{{filter_disewa_cls}}">Sedang Disewa</a>
+          <a href="profile.php?tab=riwayat&amp;status=menunggu_pengembalian" class="{{filter_menunggu_cls}}">Menunggu Pengembalian</a>
+          <a href="profile.php?tab=riwayat&amp;status=selesai" class="{{filter_selesai_cls}}">Selesai</a>
+        </div>
+
+        <div class="rental-list">
+          {{{riwayat_list_html}}}
+        </div>
+        {{/if}}
+
+        <!-- TAB PENGEMBALIAN ALAT (CUSTOMER) -->
+        {{#if is_pengembalian_tab}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Pengembalian Alat</h1>
+          <p class="profile-card__desc">Periksa perlengkapan, jatuh tempo, dan rincian pengembalian sewa Anda.</p>
+        </div>
+
+        {{{alert_html}}}
+        {{/if}}
+
+        {{#if is_pengembalian_empty}}
+        <div class="rental-empty">
+          <p class="rental-empty__title">Tidak ada penyewaan aktif yang perlu dikembalikan.</p>
+          <p class="rental-empty__sub">Seluruh transaksi penyewaan Anda sudah selesai atau belum ada transaksi berjalan.</p>
+          <a href="profile.php?tab=riwayat" class="profile-btn profile-btn--primary">Lihat Riwayat Sewa</a>
+        </div>
+        {{/if}}
+
+        {{#if is_pengembalian_form}}
+        <form id="return-gear-form" action="profile.php?tab=pengembalian&amp;id_rental={{selected_rental_id}}" method="post">
+          <div class="return-wrap">
+            <input type="hidden" name="csrf" value="{{csrf}}" />
+            <input type="hidden" name="action" value="confirm_return" />
+            <input type="hidden" name="id_rental" value="{{selected_rental_id}}" />
+
+            <!-- Box Rincian Peminjam & Kode Transaksi -->
+            <div class="return-summary">
+              <div class="return-summary__row">
+                <div class="return-summary__borrower">
+                  <span class="return-summary__label">Peminjam</span>
+                  <span class="return-summary__name">{{nama_lengkap}}</span>
+                </div>
+                <div>{{{return_kode_html}}}</div>
+              </div>
+              <div class="return-summary__row return-summary__row--sub">
+                <span>{{no_hp}}</span>
+                <span>{{email}}</span>
+                <span class="return-summary__calc">Perhitungan per {{return_calc_date}}</span>
+              </div>
+            </div>
+
+            <!-- Tabel Item Sewa & Denda -->
+            <div class="return-table">
+              <div class="return-table__head">
+                <span>Item</span>
+                <span>Tanggal Sewa</span>
+                <span>Jatuh Tempo</span>
+                <span>Qty</span>
+                <span class="return-table__head-right">Denda Keterlambatan</span>
+              </div>
+              {{{return_items_html}}}
+            </div>
+
+            <!-- Total Estimasi Denda -->
+            <div class="return-total">
+              <div>
+                <p class="return-total__title">Total estimasi denda</p>
+                <p class="return-total__sub">hari terlambat &#215; tarif harian &#215; jumlah alat</p>
+              </div>
+              <span class="return-total__amount">{{return_total_denda_fmt}}</span>
+            </div>
+
+            <!-- Metode Pengembalian -->
+            <div class="return-method">
+              <h2 class="return-method__title">Metode Pengembalian</h2>
+
+              <div class="return-method__card">
+                <div class="return-method__left">
+                  <span class="return-store-ico"></span>
+                  <div>
+                    <p class="return-method__name">Datang ke Toko</p>
+                    <p class="return-method__desc">Kembalikan alat langsung ke toko CampRent.</p>
+                  </div>
+                </div>
+                <span class="return-method__radio"></span>
+              </div>
+
+              <div class="return-notice">
+                <div class="return-notice__head">
+                  <span class="return-notice__ico">!</span>
+                  <span>Silakan datang ke toko untuk pemeriksaan lanjutan.</span>
+                </div>
+
+                <div class="return-notice__block">
+                  <p class="return-notice__label">Alamat Toko</p>
+                  <p class="return-notice__text">Jl. Babarsari No. 43, Depok, Sleman, Yogyakarta</p>
+                  <p class="return-notice__text">Buka setiap hari, 08.00 &#8211; 21.00 WIB</p>
+                </div>
+
+                <div class="return-notice__block">
+                  <p class="return-notice__label">Alur di Toko</p>
+                  <p class="return-notice__text">Petugas akan memeriksa kelengkapan dan kondisi fisik alat secara langsung sebelum status sewa diselesaikan. Jika terdapat denda keterlambatan, pembayaran dilakukan langsung di kasir toko.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-actions">
+              <button type="submit" class="profile-btn profile-btn--primary">Konfirmasi Pengembalian</button>
             </div>
           </div>
         </form>

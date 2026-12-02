@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 28 Nov 2026 pada 04.39
--- Versi server: 10.11.16-MariaDB
--- Versi PHP: 8.5.12
+-- Generation Time: Dec 02, 2026 at 07:14 AM
+-- Server version: 10.11.16-MariaDB
+-- PHP Version: 8.5.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Basis data: `db_camprent`
+-- Database: `db_camprent`
 --
 CREATE DATABASE IF NOT EXISTS `db_camprent` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `db_camprent`;
@@ -26,30 +26,7 @@ USE `db_camprent`;
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `captcha_logs`
---
-
-CREATE TABLE `captcha_logs` (
-  `id_captcha` int(10) UNSIGNED NOT NULL,
-  `kode_captcha` varchar(12) NOT NULL,
-  `session_token` varchar(64) NOT NULL,
-  `is_verified` tinyint(1) NOT NULL DEFAULT 0,
-  `expires_at` datetime NOT NULL,
-  `created_at` timestamp NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data untuk tabel `captcha_logs`
---
-
-INSERT INTO `captcha_logs` (`id_captcha`, `kode_captcha`, `session_token`, `is_verified`, `expires_at`, `created_at`) VALUES
-(1, 'CMP84X', 'sess_tok_98a7sd98a7sd', 1, '2026-11-25 14:00:00', '2026-11-26 10:40:21'),
-(2, 'RNT29K', 'sess_tok_12b3cd45ef67', 0, '2026-11-25 14:15:00', '2026-11-26 10:40:21');
-
--- --------------------------------------------------------
-
---
--- Struktur dari tabel `carts`
+-- Table structure for table `carts`
 --
 
 CREATE TABLE `carts` (
@@ -65,7 +42,7 @@ CREATE TABLE `carts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `carts`
+-- Dumping data for table `carts`
 --
 
 INSERT INTO `carts` (`id_cart`, `id_user`, `tanggal_mulai_sewa`, `durasi_hari`, `alamat_pengiriman`, `catatan_kurir`, `catatan_pesanan`, `metode_pembayaran`, `updated_at`) VALUES
@@ -76,7 +53,7 @@ INSERT INTO `carts` (`id_cart`, `id_user`, `tanggal_mulai_sewa`, `durasi_hari`, 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `cart_items`
+-- Table structure for table `cart_items`
 --
 
 CREATE TABLE `cart_items` (
@@ -88,7 +65,7 @@ CREATE TABLE `cart_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `cart_items`
+-- Dumping data for table `cart_items`
 --
 
 INSERT INTO `cart_items` (`id_cart_item`, `id_cart`, `id_product`, `id_variant`, `qty`) VALUES
@@ -106,7 +83,7 @@ INSERT INTO `cart_items` (`id_cart_item`, `id_cart`, `id_product`, `id_variant`,
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `categories`
+-- Table structure for table `categories`
 --
 
 CREATE TABLE `categories` (
@@ -118,7 +95,7 @@ CREATE TABLE `categories` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `categories`
+-- Dumping data for table `categories`
 --
 
 INSERT INTO `categories` (`id_category`, `nama_kategori`, `slug_kategori`, `icon_url`, `deskripsi`) VALUES
@@ -132,7 +109,63 @@ INSERT INTO `categories` (`id_category`, `nama_kategori`, `slug_kategori`, `icon
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `products`
+-- Table structure for table `notifications`
+--
+
+CREATE TABLE `notifications` (
+  `id_notification` int(10) UNSIGNED NOT NULL,
+  `id_user` int(10) UNSIGNED DEFAULT NULL,
+  `type` enum('checkout','new_product','info') NOT NULL DEFAULT 'info',
+  `reference_id` int(10) UNSIGNED DEFAULT NULL,
+  `title` varchar(150) NOT NULL,
+  `message` text NOT NULL,
+  `link_url` varchar(255) NOT NULL,
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `notifications`
+--
+
+INSERT INTO `notifications` (`id_notification`, `id_user`, `type`, `reference_id`, `title`, `message`, `link_url`, `is_read`, `created_at`) VALUES
+(1, NULL, 'new_product', 3, 'Produk Baru Tersedia: Tendaki Borneo 4 Tent', 'Tendaki (Tent) kini siap disewa mulai Rp 45.000/hari.', 'product.php?highlight=3#product-3', 0, '2026-11-26 10:40:21'),
+(2, NULL, 'new_product', 7, 'Produk Baru Tersedia: Arc\'teryx Alpha SV Jacket', 'Arc\'teryx (Jacket) kini siap disewa mulai Rp 40.000/hari.', 'product.php?highlight=7#product-7', 0, '2026-11-26 10:40:21');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notification_reads`
+--
+
+CREATE TABLE `notification_reads` (
+  `id_notification` int(10) UNSIGNED NOT NULL,
+  `id_user` int(10) UNSIGNED NOT NULL,
+  `read_at` timestamp NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notification_state`
+--
+
+CREATE TABLE `notification_state` (
+  `state_key` varchar(50) NOT NULL,
+  `state_value` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `notification_state`
+--
+
+INSERT INTO `notification_state` (`state_key`, `state_value`) VALUES
+('last_product_id', '12');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `products`
 --
 
 CREATE TABLE `products` (
@@ -152,14 +185,14 @@ CREATE TABLE `products` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `products`
+-- Dumping data for table `products`
 --
 
 INSERT INTO `products` (`id_product`, `id_category`, `nama_produk`, `brand`, `kapasitas_ukuran`, `harga_per_hari`, `deskripsi`, `gambar_utama`, `badge`, `is_popular`, `rating_rata_rata`, `total_disewa`, `created_at`) VALUES
 (1, 1, 'Carrier Eiger 60L Blue', 'Eiger', '60 Liter', 35000.00, 'Tas carrier kapasitas 60L dengan backsystem ergonomis dan raincover.', 'Images/carrier-Eiger.svg', 'Best Seller', 1, 4.9, 142, '2026-11-26 10:40:21'),
-(2, 1, 'Consina Tarebbi 60L', 'Consina', '60 Liter', 35000.00, 'Carrier ringan dan tangguh untuk pendakian 2-4 hari.', 'Images/carrier.png', 'None', 1, 4.8, 119, '2026-11-26 10:40:21'),
+(2, 1, 'Consina Tarebbi 60L', 'Consina', '60 Liter', 35000.00, 'Carrier ringan dan tangguh untuk pendakian 2-4 hari.', 'Images/carrier.png', 'None', 1, 4.8, 120, '2026-11-26 10:40:21'),
 (3, 2, 'Tendaki Borneo 4 Tent', 'Tendaki', '4 Orang', 45000.00, 'Tenda double layer kapasitas 4 orang dengan frame alloy.', 'Images/tenda.svg', 'New', 0, 4.9, 64, '2026-11-26 10:40:21'),
-(4, 2, 'Consina Magnum 4 Tent', 'Consina', '4 Orang', 50000.00, 'Tenda camping keluarga dan pendakian kapasitas 4 orang tahan hujan deras.', 'Images/tendaConsina.svg', 'None', 1, 4.9, 131, '2026-11-26 10:40:21'),
+(4, 2, 'Consina Magnum 4 Tent', 'Consina', '4 Orang', 50000.00, 'Tenda camping keluarga dan pendakian kapasitas 4 orang tahan hujan deras.', 'Images/tendaConsina.svg', 'None', 1, 4.9, 132, '2026-11-26 10:40:21'),
 (5, 4, 'Arc’teryx Tracking Pole', 'Naturehike', '135 cm', 15000.00, 'Trekking pole berbahan duralumin ringan dengan sistem pengunci cepat.', 'Images/Tracking-Pole-Elfs.svg', 'None', 1, 4.7, 95, '2026-11-26 10:40:21'),
 (6, 5, 'Eiger Waterproof Jacket', 'Eiger', 'Size L', 30000.00, 'Jaket gunung tahan air dan angin dengan sirkulasi udara optimal.', 'Images/Jacket-Arc\'teryx.svg', 'Best Seller', 1, 4.9, 111, '2026-11-26 10:40:21'),
 (7, 5, 'Arc\'teryx Alpha SV Jacket', 'Arc\'teryx', 'Size M', 40000.00, 'Jaket hardshell cuaca ekstrem dengan lapisan Gore-Tex Pro.', 'Images/Jacket-Arc\'teryx-White.svg', 'New', 0, 5.0, 41, '2026-11-26 10:40:21'),
@@ -172,7 +205,7 @@ INSERT INTO `products` (`id_product`, `id_category`, `nama_produk`, `brand`, `ka
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `product_variants`
+-- Table structure for table `product_variants`
 --
 
 CREATE TABLE `product_variants` (
@@ -185,15 +218,15 @@ CREATE TABLE `product_variants` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `product_variants`
+-- Dumping data for table `product_variants`
 --
 
 INSERT INTO `product_variants` (`id_variant`, `id_product`, `nama_warna`, `kode_hex`, `gambar_varian`, `stok_tersedia`) VALUES
 (1, 1, 'Navy Blue', '#1B365D', 'Images/Backpack.jpg', 8),
 (2, 1, 'Charcoal Black', '#222222', 'Images/Backpack_Wikipedia.JPG', 5),
-(3, 2, 'Terracotta Orange', '#D9532F', 'Images/Backpack_(26645453056).jpg', 5),
+(3, 2, 'Terracotta Orange', '#D9532F', 'Images/Backpack_(26645453056).jpg', 4),
 (4, 3, 'Deep Navy', '#1D3557', 'Images/Dome_tent.JPG', 7),
-(5, 4, 'Blue Grey', '#4A6B82', 'Images/Dome_tent_in_the_BWCA_(CDM11452CT).jpg', 4),
+(5, 4, 'Blue Grey', '#4A6B82', 'Images/Dome_tent_in_the_BWCA_(CDM11452CT).jpg', 3),
 (6, 5, 'Matte Black', '#1C1C1C', 'Images/Trekking_poles.jpg', 14),
 (7, 5, 'Silver Grey', '#A8B2BD', 'Images/Retracted_trekking_poles.jpg', 10),
 (8, 6, 'Jet Black', '#111111', 'Images/Windbreaker_Jacket,_Hood_Outside.jpg', 8),
@@ -207,7 +240,7 @@ INSERT INTO `product_variants` (`id_variant`, `id_product`, `nama_warna`, `kode_
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `rentals`
+-- Table structure for table `rentals`
 --
 
 CREATE TABLE `rentals` (
@@ -231,18 +264,17 @@ CREATE TABLE `rentals` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `rentals`
+-- Dumping data for table `rentals`
 --
 
 INSERT INTO `rentals` (`id_rental`, `kode_transaksi`, `id_user`, `tanggal_mulai_sewa`, `tanggal_selesai_sewa`, `durasi_hari`, `alamat_pengiriman`, `catatan_kurir`, `catatan_pesanan`, `subtotal_sewa`, `biaya_pengiriman`, `biaya_layanan`, `total_bayar`, `metode_pembayaran`, `status_pembayaran`, `status_sewa`, `created_at`) VALUES
 (1, 'CR-20261110-001', 2, '2026-11-10', '2026-11-12', 2, 'Jl. Babarsari No. 43, Depok, Sleman, Yogyakarta', 'Hubungi WA saat tiba', 'Sewa untuk camp Merbabu', 130000.00, 15000.00, 5000.00, 150000.00, 'E-Wallet', 'lunas', 'selesai', '2026-11-26 10:40:21'),
-(2, 'CR-20261124-002', 3, '2026-11-24', '2026-11-27', 3, 'Jl. Kaliurang KM 5, Sleman, Yogyakarta', 'Antar sore jam 4', 'Tenda pastikan pasak lengkap', 225000.00, 15000.00, 5000.00, 245000.00, 'Bank Transfer', 'lunas', 'sedang_disewa', '2026-11-26 10:40:21'),
 (3, 'CR-20261128-5E2D', 5, '2026-11-26', '2026-11-28', 2, 'Self Pickup at CampRent Basecamp Yogyakarta', NULL, 'Penerima: yohanes (083432424356) | Tipe: Self Pickup', 230000.00, 0.00, 25300.00, 255300.00, '', 'lunas', 'menunggu_konfirmasi', '2026-11-28 03:27:40');
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `rental_items`
+-- Table structure for table `rental_items`
 --
 
 CREATE TABLE `rental_items` (
@@ -256,15 +288,12 @@ CREATE TABLE `rental_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `rental_items`
+-- Dumping data for table `rental_items`
 --
 
 INSERT INTO `rental_items` (`id_rental_item`, `id_rental`, `id_product`, `id_variant`, `qty`, `harga_per_hari`, `subtotal_item`) VALUES
 (1, 1, 1, 1, 1, 35000.00, 70000.00),
 (2, 1, 6, 8, 1, 30000.00, 60000.00),
-(3, 2, 4, 5, 1, 50000.00, 150000.00),
-(4, 2, 5, 6, 1, 15000.00, 45000.00),
-(5, 2, 12, 14, 1, 10000.00, 30000.00),
 (6, 3, 4, 5, 1, 50000.00, 100000.00),
 (7, 3, 2, 3, 1, 35000.00, 70000.00),
 (8, 3, 6, 8, 1, 30000.00, 60000.00);
@@ -272,7 +301,7 @@ INSERT INTO `rental_items` (`id_rental_item`, `id_rental`, `id_product`, `id_var
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `returns`
+-- Table structure for table `returns`
 --
 
 CREATE TABLE `returns` (
@@ -286,7 +315,7 @@ CREATE TABLE `returns` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `returns`
+-- Dumping data for table `returns`
 --
 
 INSERT INTO `returns` (`id_return`, `id_rental`, `tanggal_kembali_aktual`, `kondisi_barang`, `denda`, `catatan_pengembalian`, `status_retur`) VALUES
@@ -295,7 +324,7 @@ INSERT INTO `returns` (`id_return`, `id_rental`, `tanggal_kembali_aktual`, `kond
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `reviews`
+-- Table structure for table `reviews`
 --
 
 CREATE TABLE `reviews` (
@@ -310,17 +339,16 @@ CREATE TABLE `reviews` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `reviews`
+-- Dumping data for table `reviews`
 --
 
 INSERT INTO `reviews` (`id_review`, `id_user`, `id_product`, `id_rental`, `rating`, `komentar`, `is_featured`, `created_at`) VALUES
-(1, 2, 1, 1, 5, 'Carrier Eiger 60L-nya bersih banget, wangi, dan nyaman dipakai nanjak ke Merbabu!', 1, '2026-11-26 10:40:21'),
-(2, 3, 4, 2, 5, 'Tenda Consina Magnum 4 kokoh dan pengirimannya tepat waktu di area Jogja.', 1, '2026-11-26 10:40:21');
+(1, 2, 1, 1, 5, 'Carrier Eiger 60L-nya bersih banget, wangi, dan nyaman dipakai nanjak ke Merbabu!', 1, '2026-11-26 10:40:21');
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `site_menus`
+-- Table structure for table `site_menus`
 --
 
 CREATE TABLE `site_menus` (
@@ -332,7 +360,7 @@ CREATE TABLE `site_menus` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `site_menus`
+-- Dumping data for table `site_menus`
 --
 
 INSERT INTO `site_menus` (`id_menu`, `nama_menu`, `url_slug`, `urutan`, `is_active`) VALUES
@@ -345,7 +373,7 @@ INSERT INTO `site_menus` (`id_menu`, `nama_menu`, `url_slug`, `urutan`, `is_acti
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `users`
+-- Table structure for table `users`
 --
 
 CREATE TABLE `users` (
@@ -363,35 +391,28 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `users`
+-- Dumping data for table `users`
 --
 
 INSERT INTO `users` (`id_user`, `nama_lengkap`, `username`, `email`, `no_hp`, `tanggal_lahir`, `password_hash`, `role`, `alamat_default`, `foto_profil`, `created_at`) VALUES
-(1, 'Admin CampRent', 'user1', 'admin@camprent.id', '081234567890', NULL, '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'Basecamp CampRent Yogyakarta', NULL, '2026-11-26 10:40:21'),
-(2, 'Ardhya Jayawardhana', 'user2', 'ardhya@example.com', '085712345678', NULL, '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'customer', 'Jl. Babarsari No. 43, Depok, Sleman, Yogyakarta', NULL, '2026-11-26 10:40:21'),
-(3, 'Nabila Putri', 'user3', 'nabila@example.com', '082198765432', NULL, '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'customer', 'Jl. Kaliurang KM 5, Sleman, Yogyakarta', NULL, '2026-11-26 10:40:21'),
-(4, 'Dionisius Oktavianus Aldo', 'Dioooajaaa', 'diotes@gmail.com', '081232123456', '2007-10-17', '9dc55c7f356bd3dfe9f3674de184879d818833405e201c9602a8ad117d45d055', 'customer', 'jl. babasari 123', NULL, '2026-11-28 01:13:53'),
-(5, 'yohanes', 'yohh', 'yoh@gmail.com', '083432424356', NULL, '9dc55c7f356bd3dfe9f3674de184879d818833405e201c9602a8ad117d45d055', 'customer', '', 'Images/avatars/avatar_5_1795836351_6cb5cd.jpg', '2026-11-28 03:25:13');
+(1, 'Admin CampRent', 'user1', 'admin@camprent.id', '081234567890', NULL, 'cbc36c2898232d8f5914dae5a796df80d6510334dc87fed74a06457c959ab6ab', 'admin', 'Basecamp CampRent Yogyakarta', NULL, '2026-11-26 10:40:21'),
+(2, 'Ardhya Jayawardhana', 'user2', 'ardhya@example.com', '085712345678', NULL, 'e8813362d10b146bbe30a74d1937a156334533b695d3861233e78005e2413a34', 'customer', 'Jl. Babarsari No. 43, Depok, Sleman, Yogyakarta', NULL, '2026-11-26 10:40:21'),
+(4, 'Dionisius Oktavianus Aldo', 'Dioooajaaa', 'diotes@gmail.com', '081232123456', '2007-10-17', 'f8d9496cc7a5c7fb3d6be770bd65a98e15753e13666a7c4a24328cd915aa726b', 'customer', 'jl. babasari 123', NULL, '2026-11-28 01:13:53'),
+(5, 'yohanes', 'yohh', 'yoh@gmail.com', '083432424356', NULL, 'f8d9496cc7a5c7fb3d6be770bd65a98e15753e13666a7c4a24328cd915aa726b', 'customer', '', 'Images/avatars/avatar_5_1795836351_6cb5cd.jpg', '2026-11-28 03:25:13');
 
 --
--- Indeks untuk tabel yang dibuang
+-- Indexes for dumped tables
 --
 
 --
--- Indeks untuk tabel `captcha_logs`
---
-ALTER TABLE `captcha_logs`
-  ADD PRIMARY KEY (`id_captcha`);
-
---
--- Indeks untuk tabel `carts`
+-- Indexes for table `carts`
 --
 ALTER TABLE `carts`
   ADD PRIMARY KEY (`id_cart`),
   ADD UNIQUE KEY `id_user` (`id_user`);
 
 --
--- Indeks untuk tabel `cart_items`
+-- Indexes for table `cart_items`
 --
 ALTER TABLE `cart_items`
   ADD PRIMARY KEY (`id_cart_item`),
@@ -400,28 +421,49 @@ ALTER TABLE `cart_items`
   ADD KEY `fk_cart_items_variant` (`id_variant`);
 
 --
--- Indeks untuk tabel `categories`
+-- Indexes for table `categories`
 --
 ALTER TABLE `categories`
   ADD PRIMARY KEY (`id_category`),
   ADD UNIQUE KEY `slug_kategori` (`slug_kategori`);
 
 --
--- Indeks untuk tabel `products`
+-- Indexes for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`id_notification`),
+  ADD KEY `idx_notifications_user_created` (`id_user`,`created_at`),
+  ADD KEY `idx_notifications_type_ref` (`type`,`reference_id`);
+
+--
+-- Indexes for table `notification_reads`
+--
+ALTER TABLE `notification_reads`
+  ADD PRIMARY KEY (`id_notification`,`id_user`),
+  ADD KEY `idx_notification_reads_user` (`id_user`);
+
+--
+-- Indexes for table `notification_state`
+--
+ALTER TABLE `notification_state`
+  ADD PRIMARY KEY (`state_key`);
+
+--
+-- Indexes for table `products`
 --
 ALTER TABLE `products`
   ADD PRIMARY KEY (`id_product`),
   ADD KEY `fk_products_category` (`id_category`);
 
 --
--- Indeks untuk tabel `product_variants`
+-- Indexes for table `product_variants`
 --
 ALTER TABLE `product_variants`
   ADD PRIMARY KEY (`id_variant`),
   ADD KEY `fk_variants_product` (`id_product`);
 
 --
--- Indeks untuk tabel `rentals`
+-- Indexes for table `rentals`
 --
 ALTER TABLE `rentals`
   ADD PRIMARY KEY (`id_rental`),
@@ -429,7 +471,7 @@ ALTER TABLE `rentals`
   ADD KEY `fk_rentals_user` (`id_user`);
 
 --
--- Indeks untuk tabel `rental_items`
+-- Indexes for table `rental_items`
 --
 ALTER TABLE `rental_items`
   ADD PRIMARY KEY (`id_rental_item`),
@@ -438,14 +480,14 @@ ALTER TABLE `rental_items`
   ADD KEY `fk_rental_items_variant` (`id_variant`);
 
 --
--- Indeks untuk tabel `returns`
+-- Indexes for table `returns`
 --
 ALTER TABLE `returns`
   ADD PRIMARY KEY (`id_return`),
   ADD UNIQUE KEY `id_rental` (`id_rental`);
 
 --
--- Indeks untuk tabel `reviews`
+-- Indexes for table `reviews`
 --
 ALTER TABLE `reviews`
   ADD PRIMARY KEY (`id_review`),
@@ -454,13 +496,13 @@ ALTER TABLE `reviews`
   ADD KEY `fk_reviews_rental` (`id_rental`);
 
 --
--- Indeks untuk tabel `site_menus`
+-- Indexes for table `site_menus`
 --
 ALTER TABLE `site_menus`
   ADD PRIMARY KEY (`id_menu`);
 
 --
--- Indeks untuk tabel `users`
+-- Indexes for table `users`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id_user`),
@@ -468,93 +510,93 @@ ALTER TABLE `users`
   ADD UNIQUE KEY `username` (`username`);
 
 --
--- AUTO_INCREMENT untuk tabel yang dibuang
+-- AUTO_INCREMENT for dumped tables
 --
 
 --
--- AUTO_INCREMENT untuk tabel `captcha_logs`
---
-ALTER TABLE `captcha_logs`
-  MODIFY `id_captcha` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT untuk tabel `carts`
+-- AUTO_INCREMENT for table `carts`
 --
 ALTER TABLE `carts`
-  MODIFY `id_cart` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_cart` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT untuk tabel `cart_items`
+-- AUTO_INCREMENT for table `cart_items`
 --
 ALTER TABLE `cart_items`
-  MODIFY `id_cart_item` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id_cart_item` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
--- AUTO_INCREMENT untuk tabel `categories`
+-- AUTO_INCREMENT for table `categories`
 --
 ALTER TABLE `categories`
   MODIFY `id_category` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
--- AUTO_INCREMENT untuk tabel `products`
+-- AUTO_INCREMENT for table `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `id_notification` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
   MODIFY `id_product` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
--- AUTO_INCREMENT untuk tabel `product_variants`
+-- AUTO_INCREMENT for table `product_variants`
 --
 ALTER TABLE `product_variants`
   MODIFY `id_variant` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
--- AUTO_INCREMENT untuk tabel `rentals`
+-- AUTO_INCREMENT for table `rentals`
 --
 ALTER TABLE `rentals`
-  MODIFY `id_rental` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_rental` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT untuk tabel `rental_items`
+-- AUTO_INCREMENT for table `rental_items`
 --
 ALTER TABLE `rental_items`
-  MODIFY `id_rental_item` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id_rental_item` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
--- AUTO_INCREMENT untuk tabel `returns`
+-- AUTO_INCREMENT for table `returns`
 --
 ALTER TABLE `returns`
   MODIFY `id_return` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT untuk tabel `reviews`
+-- AUTO_INCREMENT for table `reviews`
 --
 ALTER TABLE `reviews`
   MODIFY `id_review` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT untuk tabel `site_menus`
+-- AUTO_INCREMENT for table `site_menus`
 --
 ALTER TABLE `site_menus`
   MODIFY `id_menu` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT untuk tabel `users`
+-- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id_user` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id_user` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
--- Ketidakleluasaan untuk tabel pelimpahan (Dumped Tables)
+-- Constraints for dumped tables
 --
 
 --
--- Ketidakleluasaan untuk tabel `carts`
+-- Constraints for table `carts`
 --
 ALTER TABLE `carts`
   ADD CONSTRAINT `fk_carts_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Ketidakleluasaan untuk tabel `cart_items`
+-- Constraints for table `cart_items`
 --
 ALTER TABLE `cart_items`
   ADD CONSTRAINT `fk_cart_items_cart` FOREIGN KEY (`id_cart`) REFERENCES `carts` (`id_cart`) ON DELETE CASCADE ON UPDATE CASCADE,
@@ -562,25 +604,38 @@ ALTER TABLE `cart_items`
   ADD CONSTRAINT `fk_cart_items_variant` FOREIGN KEY (`id_variant`) REFERENCES `product_variants` (`id_variant`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Ketidakleluasaan untuk tabel `products`
+-- Constraints for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD CONSTRAINT `fk_notifications_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `notification_reads`
+--
+ALTER TABLE `notification_reads`
+  ADD CONSTRAINT `fk_notification_reads_notif` FOREIGN KEY (`id_notification`) REFERENCES `notifications` (`id_notification`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_notification_reads_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `products`
 --
 ALTER TABLE `products`
   ADD CONSTRAINT `fk_products_category` FOREIGN KEY (`id_category`) REFERENCES `categories` (`id_category`) ON UPDATE CASCADE;
 
 --
--- Ketidakleluasaan untuk tabel `product_variants`
+-- Constraints for table `product_variants`
 --
 ALTER TABLE `product_variants`
   ADD CONSTRAINT `fk_variants_product` FOREIGN KEY (`id_product`) REFERENCES `products` (`id_product`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Ketidakleluasaan untuk tabel `rentals`
+-- Constraints for table `rentals`
 --
 ALTER TABLE `rentals`
   ADD CONSTRAINT `fk_rentals_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON UPDATE CASCADE;
 
 --
--- Ketidakleluasaan untuk tabel `rental_items`
+-- Constraints for table `rental_items`
 --
 ALTER TABLE `rental_items`
   ADD CONSTRAINT `fk_rental_items_product` FOREIGN KEY (`id_product`) REFERENCES `products` (`id_product`) ON UPDATE CASCADE,
@@ -588,13 +643,13 @@ ALTER TABLE `rental_items`
   ADD CONSTRAINT `fk_rental_items_variant` FOREIGN KEY (`id_variant`) REFERENCES `product_variants` (`id_variant`) ON UPDATE CASCADE;
 
 --
--- Ketidakleluasaan untuk tabel `returns`
+-- Constraints for table `returns`
 --
 ALTER TABLE `returns`
   ADD CONSTRAINT `fk_returns_rental` FOREIGN KEY (`id_rental`) REFERENCES `rentals` (`id_rental`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Ketidakleluasaan untuk tabel `reviews`
+-- Constraints for table `reviews`
 --
 ALTER TABLE `reviews`
   ADD CONSTRAINT `fk_reviews_product` FOREIGN KEY (`id_product`) REFERENCES `products` (`id_product`) ON DELETE CASCADE ON UPDATE CASCADE,

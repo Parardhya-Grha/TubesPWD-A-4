@@ -9,6 +9,14 @@ if (is_logged_in()) {
 $error = '';
 $email = '';
 
+/*
+admin@camprent.id = admin123
+ardhya@example.com = dioaja
+diotes@gmail.com = 123456
+yoh@gmail.com = 123456
+*/
+
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token    = (string) ($_POST['csrf'] ?? '');
     $email    = trim((string) ($_POST['email'] ?? ''));
@@ -28,11 +36,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         )->fetch();
 
         if ($user) {
-            // Salt taken only from PHP config (not stored in the database)
-            $salt = AUTH_SALT; // <-- THIS VARIABLE IS THE SALT
+            // Salt for Hash
+            $salt = AUTH_SALT; // SALT
 
-            // Combine the PHP salt with the submitted password and hash with SHA-256
-            $computedHash = hash('sha256', $salt . $password); // <-- THIS VARIABLE IS THE SHA-256 HASH
+            // Hash with SHA-256 and a little salt
+            $computedHash = hash('sha256', $salt . $password); // USE SHA-256 HASH
 
             if (hash_equals($user['password_hash'], $computedHash)) {
                 session_regenerate_id(true);
@@ -43,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 merge_guest_cart_to_user((int) $user['id_user']);
 
-                $redirect = 'index.php';
+                $redirect = ($user['role'] === 'admin') ? 'profile.php' : 'index.php';
                 $requestedRedirect = (string) ($_GET['redirect'] ?? $_POST['redirect'] ?? '');
                 if (in_array($requestedRedirect, ['index.php', 'cart.php', 'product.php', 'profile.php'], true)) {
                     $redirect = $requestedRedirect;
@@ -65,8 +73,8 @@ if ($error !== '') {
 
 $html = file_get_contents(__DIR__ . '/templates/pages/login.xhtml');
 echo strtr($html, [
-    '{{hero_img}}' => e(ASSET['hero']),
+    '{{hero_img}}' => e(ASSET['hero2']),
     '{{csrf}}'     => e(csrf_token()),
-    '{{email}}'    => e($email),
+    '{{email}}'    => e($email),    
     '{{{alert}}}'  => $alertHtml,
 ]);

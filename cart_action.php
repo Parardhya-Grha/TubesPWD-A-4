@@ -221,6 +221,9 @@ if ($action === 'checkout_qris') {
 
     $kodeTransaksi = 'CR-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
 
+    // Ensure notification tables exist before starting the transaction (DDL causes implicit commit)
+    ensure_notifications_schema();
+
     global $pdo;
     try {
         $pdo->beginTransaction();
@@ -272,6 +275,8 @@ if ($action === 'checkout_qris') {
         db_query('DELETE FROM cart_items WHERE id_cart = ?', [$cartRow['id_cart']]);
         unset($_SESSION['cart_item_dates'], $_SESSION['cart_draft']);
 
+        notify_checkout_success($userId, $idRental, $kodeTransaksi, $totalBayar);
+
         $pdo->commit();
     } catch (Exception $e) {
         if ($pdo->inTransaction()) {
@@ -281,8 +286,9 @@ if ($action === 'checkout_qris') {
     }
 
     json_reply(true, 'Pembayaran QRIS berhasil dikonfirmasi!', [
-        'kode_transaksi' => $kodeTransaksi,
-        'total_bayar'    => rupiah($totalBayar),
+        'kode_transaksi'      => $kodeTransaksi,
+        'total_bayar'         => rupiah($totalBayar),
+        'unreadNotifications' => unread_notifications_count($userId),
     ]);
 }
 

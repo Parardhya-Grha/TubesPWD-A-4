@@ -7,16 +7,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{title}}</title>
   <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&amp;family=Roboto:wght@100;300;400;500;700&amp;display=swap" />
-  <link rel="stylesheet" type="text/css" href="css/style.css" />
-  <link rel="stylesheet" type="text/css" href="css/listing.css" />
+  <link rel="stylesheet" type="text/css" href="css/style.css?v=5" />
+  <link rel="stylesheet" type="text/css" href="css/listing.css?v=4" />
   <link rel="stylesheet" type="text/css" href="css/cart.css" />
   <link rel="stylesheet" type="text/css" href="css/support.css" />
-  <link rel="stylesheet" type="text/css" href="css/our_store.css?v=20" />
-  <script type="text/javascript" src="js/cart.js"></script>
-  <script type="text/javascript" src="js/script.js"></script>
+  <script type="text/javascript" src="js/cart.js?v=2"></script>
+  <script type="text/javascript" src="js/script.js?v=4"></script>
   <script type="text/javascript" src="js/listing.js"></script>
-  <link rel="stylesheet" type="text/css" href="css/profile.css" />
-  <script type="text/javascript" src="js/profile.js"></script>
+  <link rel="stylesheet" type="text/css" href="css/profile.css?v=7" />
+  <script type="text/javascript" src="js/profile.js?v=3"></script>
 </head>
 <body>
 
@@ -39,7 +38,33 @@
               <input id="search-input" type="text" name="q" value="{{search_text}}" title="Cari produk" />
             </div>
           </form>
-          <a class="icon-link" href="#" title="Notifications"><img src="{{asset.bell}}" alt="" width="24" height="24" /></a>
+          <div class="notif-wrap" id="notif-wrap">
+            <input id="notif-csrf" type="hidden" value="{{csrf}}" />
+            <button type="button" id="notif-toggle" class="icon-link notif-btn" title="Notifikasi">
+              <img src="{{asset.bell}}" alt="Notifikasi" width="24" height="24" />
+              <span id="notif-badge" class="cart__badge notif__badge{{#if notif_empty}} is-empty{{/if}}">{{notif_badge_label}}</span>
+            </button>
+
+            <div id="notif-panel" class="notif-panel" aria-hidden="true">
+              <div class="notif-panel__head">
+                <h3 class="notif-panel__title">Notifikasi</h3>
+                <button type="button" id="notif-mark-all" class="notif-panel__mark-all{{#if notif_empty}} is-disabled{{/if}}">Tandai sudah dibaca</button>
+              </div>
+              <div class="notif-panel__divider"></div>
+              <div id="notif-list" class="notif-list">
+{{#each notifications}}
+                <a href="{{link_url}}" class="notif-item{{#if is_unread}} is-unread{{/if}}" data-notif-id="{{id_notification}}" data-notif-unread="{{is_unread_flag}}" title="{{created_at}}">
+                  <span class="notif-item__top">
+                    <span class="notif-item__title">{{title}}</span>
+                    <span class="notif-item__time">{{time_label}}</span>
+                  </span>
+                  <span class="notif-item__msg">{{message}}</span>
+                </a>
+{{/each}}
+                <div id="notif-empty" class="notif-empty{{#if has_notifications}} is-hidden{{/if}}">Belum ada notifikasi.</div>
+              </div>
+            </div>
+          </div>
           <a class="icon-link cart" href="cart.php" title="Cart"><img src="{{asset.cart}}" alt="" width="24" height="24" /><span id="cart-badge" class="cart__badge{{#if cart_empty}} is-empty{{/if}}">{{cart_count}}</span></a>
           {{#if show_nav_avatar}}
           <a class="icon-link profile-initials" href="profile.php" title="{{user_name}}"><img class="profile-initials__img" src="{{user_avatar}}" alt="{{user_name}}" /></a>
