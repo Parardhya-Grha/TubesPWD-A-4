@@ -96,7 +96,11 @@ function menu_url($slug)
     if ($slug == '/faq') {
         return 'faq.php';
     }
-    
+
+    if ($slug == '/about-us') {
+        return 'about_us.php';
+    }
+
     return '#';
 }
 
