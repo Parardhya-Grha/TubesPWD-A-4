@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div class="account-page">
 
     <div class="account-title">
@@ -87,4 +88,380 @@
 
     </div>
 
+=======
+<div id="profile-page" class="profile-wrap">
+  <div class="container">
+    <div class="profile-layout">
+
+      <!-- SIDEBAR KIRI -->
+      <div class="profile-sidebar">
+        <div class="profile-sidebar__user">
+          <div class="profile-sidebar__avatar">{{{mini_avatar_html}}}</div>
+          <span class="profile-sidebar__username">{{username}}</span>
+        </div>
+
+        <div class="profile-sidebar__divider"></div>
+
+        <div class="profile-sidebar__group">
+          <div class="profile-sidebar__heading">
+            <span class="p-ico p-ico--user"></span>
+            <span>Akun Saya</span>
+          </div>
+          <div class="profile-subnav">
+            <a href="profile.php" class="{{nav_profil_class}}">Profil</a>
+            <a href="profile.php?tab=password" class="{{nav_pass_class}}">Ubah Password</a>
+          </div>
+        </div>
+
+        <div class="profile-sidebar__group">
+          <div class="profile-sidebar__heading">
+            <span class="p-ico p-ico--bag"></span>
+            <span>Aktivitas Sewa</span>
+          </div>
+          <div class="profile-subnav">
+            <a href="profile.php?tab=riwayat" class="{{nav_riwayat_class}}">Riwayat Sewa</a>
+            <a href="profile.php?tab=pengembalian" class="{{nav_pengembalian_class}}">Pengembalian Alat</a>
+          </div>
+        </div>
+
+        <div class="profile-sidebar__divider"></div>
+
+        <div class="profile-sidebar__logout-wrap">
+          <a href="logout.php" class="profile-logout">
+            <span class="p-ico p-ico--logout"></span>
+            <span>Keluar</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- KARTU PUTIH UTAMA -->
+      <div class="profile-card">
+
+        <!-- MODE BACA SAJA -->
+        {{#if is_view_mode}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Profil Saya</h1>
+          <p class="profile-card__desc">Kelola informasi profil Anda untuk mempermudah proses penyewaan alat outdoor.</p>
+        </div>
+
+        {{{alert_html}}}
+
+        <div class="profile-grid">
+          <div class="profile-fields">
+            <div class="profile-row">
+              <span class="profile-label">Username</span>
+              <span class="profile-value">{{username}}</span>
+            </div>
+            <div class="profile-row">
+              <span class="profile-label">Nama Lengkap</span>
+              <span class="profile-value">{{nama_lengkap}}</span>
+            </div>
+            <div class="profile-row">
+              <span class="profile-label">Email</span>
+              <span class="profile-value">{{email}}</span>
+            </div>
+            <div class="profile-row">
+              <span class="profile-label">Nomor WhatsApp</span>
+              <span class="profile-value">{{no_hp}}</span>
+            </div>
+            <div class="profile-row">
+              <span class="profile-label">Tanggal Lahir</span>
+              <span class="profile-value">{{tanggal_lahir_display}}</span>
+            </div>
+            <div class="profile-row">
+              <span class="profile-label">Alamat Utama</span>
+              <span class="profile-value">{{alamat_display}}</span>
+            </div>
+
+            <div class="profile-actions">
+              <a href="profile.php?mode=edit" class="profile-btn profile-btn--primary">Edit Profil</a>
+            </div>
+          </div>
+
+          <div class="profile-vline"></div>
+
+          <div class="profile-avatar-col">
+            <div class="profile-avatar-circle">{{{big_avatar_html}}}</div>
+          </div>
+        </div>
+        {{/if}}
+
+        <!-- MODE EDIT PROFIL -->
+        {{#if is_edit_mode}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Profil Saya</h1>
+          <p class="profile-card__desc">Kelola informasi profil Anda untuk mempermudah proses penyewaan alat outdoor.</p>
+        </div>
+
+        {{{alert_html}}}
+
+        <form id="profile-edit-form" action="profile.php?mode=edit" method="post">
+          <div class="profile-grid">
+            <div class="profile-fields">
+              <input type="hidden" name="csrf" value="{{csrf}}" />
+              <input type="hidden" name="action" value="save_profile" />
+
+              <div class="profile-field">
+                <label for="prof-username">Username</label>
+                <input id="prof-username" type="text" name="username" value="{{username}}" title="Username" />
+              </div>
+
+              <div class="profile-field">
+                <label for="prof-nama">Nama Lengkap</label>
+                <input id="prof-nama" type="text" name="nama_lengkap" value="{{nama_lengkap}}" title="Nama Lengkap" />
+              </div>
+
+              <div class="profile-field">
+                <label for="prof-email">Email</label>
+                <input id="prof-email" type="text" name="email" value="{{email}}" title="Email" />
+              </div>
+
+              <div class="profile-field">
+                <label for="prof-hp">Nomor WhatsApp</label>
+                <input id="prof-hp" type="text" name="no_hp" value="{{no_hp}}" title="Nomor WhatsApp" />
+              </div>
+
+              <div class="profile-field">
+                <label for="prof-tgl">Tanggal Lahir</label>
+                <input id="prof-tgl" type="date" name="tanggal_lahir" value="{{tanggal_lahir_raw}}" title="Tanggal Lahir" />
+              </div>
+
+              <div class="profile-field profile-field--top">
+                <label for="prof-alamat">Alamat Utama</label>
+                <textarea id="prof-alamat" name="alamat_default" rows="3" cols="35" title="Alamat Utama">{{alamat_raw}}</textarea>
+              </div>
+
+              <div class="profile-actions">
+                <button type="submit" class="profile-btn profile-btn--primary">Simpan Perubahan</button>
+                <a href="profile.php" class="profile-btn profile-btn--outline">Batal</a>
+              </div>
+            </div>
+
+            <div class="profile-vline"></div>
+
+            <div class="profile-avatar-col">
+              <div class="profile-avatar-circle">{{{big_avatar_html}}}</div>
+              <button type="button" id="open-avatar-modal" class="profile-btn profile-btn--outline profile-btn--photo">Ubah Foto</button>
+              <p class="profile-avatar-hint">Ukuran gambar: maks. 1 MB<br />Format gambar: .JPG, .PNG</p>
+            </div>
+          </div>
+        </form>
+        {{/if}}
+
+        <!-- TAB UBAH PASSWORD -->
+        {{#if is_password_tab}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Ubah Password</h1>
+          <p class="profile-card__desc">Lindungi akun Anda dengan password yang kuat dan tidak mudah ditebak.</p>
+        </div>
+
+        {{{alert_html}}}
+
+        <form id="password-change-form" action="profile.php?tab=password" method="post">
+          <div class="profile-fields profile-fields--narrow">
+            <input type="hidden" name="csrf" value="{{csrf}}" />
+            <input type="hidden" name="action" value="change_password" />
+
+            <div class="profile-field">
+              <label for="prof-curr-pass">Password Saat Ini</label>
+              <div class="password-input-wrap">
+                <input id="prof-curr-pass" type="password" name="current_password" title="Password Saat Ini" />
+                <button type="button" class="password-toggle" title="Tampilkan password"></button>
+              </div>
+            </div>
+
+            <div class="profile-field">
+              <label for="prof-new-pass">Password Baru</label>
+              <div class="password-input-wrap">
+                <input id="prof-new-pass" type="password" name="new_password" title="Password Baru" />
+                <button type="button" class="password-toggle" title="Tampilkan password"></button>
+              </div>
+            </div>
+
+            <div class="profile-field">
+              <label for="prof-conf-pass">Konfirmasi Password Baru</label>
+              <div class="password-input-wrap">
+                <input id="prof-conf-pass" type="password" name="confirm_password" title="Konfirmasi Password Baru" />
+                <button type="button" class="password-toggle" title="Tampilkan password"></button>
+              </div>
+            </div>
+
+            <div class="profile-field profile-field--hint">
+              <span class="profile-field__spacer"></span>
+              <p class="password-hint">Gunakan minimal 6 karakter, kombinasi huruf, angka, dan simbol.</p>
+            </div>
+
+            <div class="profile-actions">
+              <button type="submit" class="profile-btn profile-btn--primary">Simpan Password</button>
+            </div>
+          </div>
+        </form>
+        {{/if}}
+
+        <!-- TAB RIWAYAT SEWA -->
+        {{#if is_riwayat_tab}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Riwayat Sewa</h1>
+          <p class="profile-card__desc">Pantau seluruh penyewaan dan kelola pengembalian perlengkapan Anda.</p>
+        </div>
+
+        <div class="rental-filters">
+          <a href="profile.php?tab=riwayat" class="{{filter_semua_cls}}">Semua</a>
+          <a href="profile.php?tab=riwayat&amp;status=sedang_disewa" class="{{filter_disewa_cls}}">Sedang Disewa</a>
+          <a href="profile.php?tab=riwayat&amp;status=menunggu_pengembalian" class="{{filter_menunggu_cls}}">Menunggu Pengembalian</a>
+          <a href="profile.php?tab=riwayat&amp;status=selesai" class="{{filter_selesai_cls}}">Selesai</a>
+        </div>
+
+        <div class="rental-list">
+          {{{riwayat_list_html}}}
+        </div>
+        {{/if}}
+
+        <!-- TAB PENGEMBALIAN ALAT -->
+        {{#if is_pengembalian_tab}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Pengembalian Alat</h1>
+          <p class="profile-card__desc">Periksa perlengkapan, jatuh tempo, dan rincian pengembalian sewa Anda.</p>
+        </div>
+
+        {{{alert_html}}}
+        {{/if}}
+
+        {{#if is_pengembalian_empty}}
+        <div class="rental-empty">
+          <p class="rental-empty__title">Tidak ada penyewaan aktif yang perlu dikembalikan.</p>
+          <p class="rental-empty__sub">Seluruh transaksi penyewaan Anda sudah selesai atau belum ada transaksi berjalan.</p>
+          <a href="profile.php?tab=riwayat" class="profile-btn profile-btn--primary">Lihat Riwayat Sewa</a>
+        </div>
+        {{/if}}
+
+        {{#if is_pengembalian_form}}
+        <form id="return-gear-form" action="profile.php?tab=pengembalian&amp;id_rental={{selected_rental_id}}" method="post">
+          <div class="return-wrap">
+            <input type="hidden" name="csrf" value="{{csrf}}" />
+            <input type="hidden" name="action" value="confirm_return" />
+            <input type="hidden" name="id_rental" value="{{selected_rental_id}}" />
+
+            <!-- Box Rincian Peminjam & Kode Transaksi -->
+            <div class="return-summary">
+              <div class="return-summary__row">
+                <div class="return-summary__borrower">
+                  <span class="return-summary__label">Peminjam</span>
+                  <span class="return-summary__name">{{nama_lengkap}}</span>
+                </div>
+                <div>{{{return_kode_html}}}</div>
+              </div>
+              <div class="return-summary__row return-summary__row--sub">
+                <span>{{no_hp}}</span>
+                <span>{{email}}</span>
+                <span class="return-summary__calc">Perhitungan per {{return_calc_date}}</span>
+              </div>
+            </div>
+
+            <!-- Tabel Item Sewa & Denda -->
+            <div class="return-table">
+              <div class="return-table__head">
+                <span>Item</span>
+                <span>Tanggal Sewa</span>
+                <span>Jatuh Tempo</span>
+                <span>Qty</span>
+                <span class="return-table__head-right">Denda Keterlambatan</span>
+              </div>
+              {{{return_items_html}}}
+            </div>
+
+            <!-- Total Estimasi Denda -->
+            <div class="return-total">
+              <div>
+                <p class="return-total__title">Total estimasi denda</p>
+                <p class="return-total__sub">hari terlambat &#215; tarif harian &#215; jumlah alat</p>
+              </div>
+              <span class="return-total__amount">{{return_total_denda_fmt}}</span>
+            </div>
+
+            <!-- Metode Pengembalian -->
+            <div class="return-method">
+              <h2 class="return-method__title">Metode Pengembalian</h2>
+
+              <div class="return-method__card">
+                <div class="return-method__left">
+                  <span class="return-store-ico"></span>
+                  <div>
+                    <p class="return-method__name">Datang ke Toko</p>
+                    <p class="return-method__desc">Kembalikan alat langsung ke toko CampRent.</p>
+                  </div>
+                </div>
+                <span class="return-method__radio"></span>
+              </div>
+
+              <div class="return-notice">
+                <div class="return-notice__head">
+                  <span class="return-notice__ico">!</span>
+                  <span>Silakan datang ke toko untuk pemeriksaan lanjutan.</span>
+                </div>
+
+                <div class="return-notice__block">
+                  <p class="return-notice__label">Alamat Toko</p>
+                  <p class="return-notice__text">Jl. Babarsari No. 43, Depok, Sleman, Yogyakarta</p>
+                  <p class="return-notice__text">Buka setiap hari, 08.00 &#8211; 21.00 WIB</p>
+                </div>
+
+                <div class="return-notice__block">
+                  <p class="return-notice__label">Alur di Toko</p>
+                  <p class="return-notice__text">Petugas akan memeriksa kelengkapan dan kondisi fisik alat secara langsung sebelum status sewa diselesaikan. Jika terdapat denda keterlambatan, pembayaran dilakukan langsung di kasir toko.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-actions">
+              <button type="submit" class="profile-btn profile-btn--primary">Konfirmasi Pengembalian</button>
+            </div>
+          </div>
+        </form>
+        {{/if}}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PILIH FOTO PROFIL -->
+  <div id="avatar-modal" class="avatar-modal">
+    <div class="avatar-modal__box">
+      <h2 class="avatar-modal__title">Pilih Foto Profil</h2>
+      <p class="avatar-modal__sub">Pilih gunakan inisial nama atau unggah foto profil baru.</p>
+
+      <form action="profile.php?mode=edit" method="post" enctype="multipart/form-data">
+        <div>
+          <input type="hidden" name="csrf" value="{{csrf}}" />
+          <input type="hidden" name="action" value="save_avatar" />
+          <input type="hidden" id="avatar-choice-input" name="avatar_choice" value="{{avatar_choice_val}}" />
+
+          <div class="avatar-cards">
+            <button type="button" class="{{initials_selected_cls}}" id="choice-initials">
+              <span class="avatar-choice__circle avatar-choice__circle--orange">{{user_initials}}</span>
+              <span class="avatar-choice__label">Gunakan Inisial</span>
+            </button>
+
+            <button type="button" class="{{photo_selected_cls}}" id="choice-photo">
+              <span class="avatar-choice__circle">{{{modal_photo_html}}}</span>
+              <span class="avatar-choice__label">Foto Profil</span>
+            </button>
+          </div>
+
+          <div class="avatar-dropzone">
+            <p class="avatar-dropzone__title">Unggah Foto Baru</p>
+            <p class="avatar-dropzone__sub">Ukuran gambar: maks. 1 MB · Format: .JPG, .PNG</p>
+            <input type="file" id="avatar-file-input" name="avatar_file" />
+            <p id="avatar-file-name" class="avatar-dropzone__file">Belum ada file dipilih</p>
+          </div>
+
+          <div class="avatar-modal__actions">
+            <button type="button" id="close-avatar-modal" class="profile-btn profile-btn--outline">Batal</button>
+            <button type="submit" class="profile-btn profile-btn--primary">Simpan Foto</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+>>>>>>> 4d41e69d6f3612051e08cab678722e5d98889cca
 </div>

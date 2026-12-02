@@ -5,88 +5,249 @@
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+
   <title>{{title}}</title>
-  <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&amp;family=Roboto:wght@100;300;400;500;700&amp;display=swap" />
-  <link rel="stylesheet" type="text/css" href="css/style.css" />
-  <link rel="stylesheet" type="text/css" href="css/listing.css" 
-  <link rel="stylesheet" type="text/css" href="css/account.css" />
+
+  <link rel="stylesheet" type="text/css"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&amp;family=Roboto:wght@100;300;400;500;700&amp;display=swap" />
+
+  <link rel="stylesheet" type="text/css" href="css/style.css?v=4" />
+  <link rel="stylesheet" type="text/css" href="css/listing.css" />
+  <link rel="stylesheet" type="text/css" href="css/cart.css" />
+  <link rel="stylesheet" type="text/css" href="css/support.css" />
+  <link rel="stylesheet" type="text/css" href="css/faq.css" />
+  <link rel="stylesheet" type="text/css" href="css/profile.css?v=5" />
+
+  <script type="text/javascript" src="js/cart.js"></script>
+  <script type="text/javascript" src="js/script.js"></script>
+  <script type="text/javascript" src="js/listing.js"></script>
+  <script type="text/javascript" src="js/profile.js?v=2"></script>
 </head>
+
 <body>
 
   <!-- NAVBAR -->
   <div class="header">
     <div class="container header__inner">
+
       <a href="index.php" class="logo">CampRent</a>
 
       <div class="header__right">
+
+        <!-- NAVIGATION MENU -->
         <div class="nav">
 {{#each menu}}
           <a href="{{url}}"{{#if active}} class="is-active"{{/if}}>{{label}}</a>
 {{/each}}
         </div>
 
+        <!-- NAVBAR ACTIONS -->
         <div class="header__actions">
+
+          <!-- SEARCH -->
           <form class="search" action="product.php" method="get">
             <div>
-              <img class="search__icon" src="{{asset.search}}" alt="" width="17" height="17" />
-              <input id="search-input" type="text" name="q" value="{{search_text}}" title="Cari produk" />
+              <img class="search__icon"
+                   src="{{asset.search}}"
+                   alt=""
+                   width="17"
+                   height="17" />
+
+              <input
+                id="search-input"
+                type="text"
+                name="q"
+                value="{{search_text}}"
+                title="Cari produk"
+              />
             </div>
           </form>
-          <a class="icon-link" href="#" title="Notifications"><img src="{{asset.bell}}" alt="" width="24" height="24" /></a>
-          <a class="icon-link cart" href="#" title="Cart"><img src="{{asset.cart}}" alt="" width="24" height="24" /><span id="cart-badge" class="cart__badge{{#if cart_empty}} is-empty{{/if}}">{{cart_count}}</span></a>
-          {{#if is_logged_in}}
-          <a class="icon-link profile-initials" href="profile.php" title="Profil Saya">{{user_initials}}</a>
-          <a class="icon-link" href="logout.php" title="Keluar">Keluar</a>
+
+          <!-- NOTIFICATION -->
+          <a class="icon-link"
+             href="#"
+             title="Notifications">
+
+            <img
+              src="{{asset.bell}}"
+              alt="Notifikasi"
+              width="24"
+              height="24"
+            />
+
+          </a>
+
+          <!-- CART -->
+          <a class="icon-link cart"
+             href="cart.php"
+             title="Cart">
+
+            <img
+              src="{{asset.cart}}"
+              alt="Keranjang"
+              width="24"
+              height="24"
+            />
+
+            <span id="cart-badge"
+                  class="cart__badge{{#if cart_empty}} is-empty{{/if}}">
+              {{cart_count}}
+            </span>
+
+          </a>
+
+          <!-- PROFILE AVATAR -->
+          {{#if show_nav_avatar}}
+          <a class="icon-link profile-initials"
+             href="profile.php"
+             title="{{user_name}}">
+
+            <img
+              class="profile-initials__img"
+              src="{{user_avatar}}"
+              alt="{{user_name}}"
+            />
+
+          </a>
           {{/if}}
+
+          <!-- PROFILE INITIALS -->
+          {{#if show_nav_initials}}
+          <a class="icon-link profile-initials"
+             href="profile.php"
+             title="{{user_name}}">
+
+            {{user_initials}}
+
+          </a>
+          {{/if}}
+
+          <!-- GUEST PROFILE -->
           {{#if is_guest}}
-          <a class="icon-link" href="login.php" title="Masuk atau Daftar"><img src="{{asset.user}}" alt="" width="25" height="25" /></a>
-          {{/if}} 
+          <a class="icon-link"
+             href="login.php"
+             title="Masuk atau Daftar">
+
+            <img
+              src="{{asset.user}}"
+              alt="Profile"
+              width="25"
+              height="25"
+            />
+
+          </a>
+          {{/if}}
+
+          <!-- LOGOUT -->
+          {{#if is_logged_in}}
+          <a class="icon-link"
+             href="logout.php"
+             title="Keluar">
+            Keluar
+          </a>
+          {{/if}}
+
         </div>
       </div>
     </div>
   </div>
 
-{{{content}}}
+  <!-- PAGE CONTENT -->
+  {{{content}}}
 
   <!-- FOOTER -->
   <div class="footer">
+
     <div class="footer__inner">
+
       <p class="footer__logo">CampRent</p>
 
       <div class="footer__about">
+
         <h4 class="footer__heading">Tentang Kami</h4>
-        <p><strong>CampRent </strong>adalah platform penyewaan alat camping dan perlengkapan outdoor yang hadir untuk memudahkan siapa saja dalam mempersiapkan kegiatan petualangan di alam terbuka. Kami menyediakan berbagai pilihan perlengkapan camping berkualitas, mulai dari tenda, sleeping bag, carrier, matras, hingga perlengkapan outdoor lainnya dengan harga sewa yang terjangkau.</p>
-        <p>Kami memahami bahwa membeli seluruh perlengkapan camping membutuhkan biaya yang tidak sedikit. Oleh karena itu, CampRent hadir sebagai solusi praktis dan ekonomis bagi para pecinta alam, pendaki pemula, maupun petualang berpengalaman yang ingin menikmati kegiatan outdoor tanpa harus memiliki semua peralatannya sendiri.</p>
-        <p>Melalui layanan peminjaman yang mudah, proses pemesanan yang praktis, serta pilihan perlengkapan yang beragam, kami berkomitmen memberikan pengalaman penyewaan yang nyaman dan terpercaya.</p>
-        <p><strong>CampRent &#8211; Rent Your Gear, Explore More!</strong></p>
-        <p>Karena setiap petualangan memiliki cerita, dan kami siap menjadi bagian dari perjalananmu.</p>
+
+        <p>
+          <strong>CampRent </strong>adalah platform penyewaan alat camping
+          dan perlengkapan outdoor yang hadir untuk memudahkan siapa saja
+          dalam mempersiapkan kegiatan petualangan di alam terbuka.
+          Kami menyediakan berbagai pilihan perlengkapan camping
+          berkualitas, mulai dari tenda, sleeping bag, carrier, matras,
+          hingga perlengkapan outdoor lainnya dengan harga sewa yang
+          terjangkau.
+        </p>
+
+        <p>
+          Kami memahami bahwa membeli seluruh perlengkapan camping
+          membutuhkan biaya yang tidak sedikit. Oleh karena itu,
+          CampRent hadir sebagai solusi praktis dan ekonomis bagi para
+          pecinta alam, pendaki pemula, maupun petualang berpengalaman
+          yang ingin menikmati kegiatan outdoor tanpa harus memiliki
+          semua peralatannya sendiri.
+        </p>
+
+        <p>
+          Melalui layanan peminjaman yang mudah, proses pemesanan yang
+          praktis, serta pilihan perlengkapan yang beragam, kami
+          berkomitmen memberikan pengalaman penyewaan yang nyaman
+          dan terpercaya.
+        </p>
+
+        <p>
+          <strong>CampRent &#8211; Rent Your Gear, Explore More!</strong>
+        </p>
+
+        <p>
+          Karena setiap petualangan memiliki cerita, dan kami siap
+          menjadi bagian dari perjalananmu.
+        </p>
+
       </div>
 
       <div class="footer__contact">
+
         <h4 class="footer__heading">Kontak Kami</h4>
-        <p>WhatsApp 0812 3456 7890</p>
+
+        <p>WhatsApp 0812345678910</p>
         <p><a href="mailto:camprent@gmail.com">camprent@gmail.com</a></p>
         <p>Based in Yogyakarta, Indonesia</p>
         <p>Open Everyday</p>
         <p>Open 8:00 &#8211; 21:00</p>
+
       </div>
 
       <div class="footer__social">
+
         <h4 class="footer__heading">Sosial Media</h4>
+
         <div class="footer__icons">
-          <a href="#" title="Instagram"><img src="{{asset.instagram}}" alt="" width="30" height="30" /></a>
-          <a href="#" title="WhatsApp"><img src="{{asset.whatsapp}}" alt="" width="30" height="30" /></a>
-          <a href="#" title="TikTok"><img src="{{asset.tiktok}}" alt="" width="30" height="30" /></a>
-          <a href="#" title="Facebook"><img src="{{asset.facebook}}" alt="" width="30" height="30" /></a>
+
+          <a href="#" title="Instagram">
+            <img src="{{asset.instagram}}" alt="Instagram" width="30" height="30" />
+          </a>
+
+          <a href="#" title="WhatsApp">
+            <img src="{{asset.whatsapp}}" alt="WhatsApp" width="30" height="30" />
+          </a>
+
+          <a href="#" title="TikTok">
+            <img src="{{asset.tiktok}}" alt="TikTok" width="30" height="30" />
+          </a>
+
+          <a href="#" title="Facebook">
+            <img src="{{asset.facebook}}" alt="Facebook" width="30" height="30" />
+          </a>
+
         </div>
+
       </div>
+
     </div>
   </div>
 
-  <!-- Message shown after Add to Cart (listing.js also uses it) -->
-  <div id="toast" class="toast{{#if toast_visible}} is-visible{{/if}}{{#if toast_error}} toast--error{{/if}}">{{toast_text}}</div>
+  <!-- TOAST MESSAGE -->
+  <div id="toast" class="toast{{#if toast_visible}} is-visible{{/if}}{{#if toast_error}} toast--error{{/if}}">
+    {{toast_text}}
+  </div>
 
-  <script type="text/javascript" src="js/script.js"></script>
-  <script type="text/javascript" src="js/listing.js"></script>
 </body>
 </html>

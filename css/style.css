@@ -10,6 +10,7 @@
   --ink: #191b1f;
   --muted: #868686;
   --orange: #ff5a00;
+  --accent: #f77f00;
   --card-top: #f7f7f7;
   --card-border: #f3f3f3;
   --card-photo-bg: #edeff3;
@@ -127,17 +128,26 @@ h2, h3, h4, p { margin: 0; }
 .search input {
   width: 100%;
   height: 25px;
-  border: 0;
-  outline: 0;
+  border: 1px solid #e5e7eb;
+  box-sizing: border-box;
+  outline: none;
   border-radius: 20px;
   background: #fff;
   padding: 0 10px 0 31px;
   font-family: "Roboto", sans-serif;
-  font-weight: 100;
+  font-weight: 500;
   font-size: 10px;
   color: rgba(0, 0, 0, 0.8);
+  transition: border-color 0.3s ease;
 }
-.search input::placeholder { color: rgba(0, 0, 0, 0.8); opacity: 1; }
+.search input::placeholder { 
+  font-weight: 200;
+  color: rgba(0, 0, 0, 0.8); 
+  opacity: 1; 
+}
+.search input:focus{
+  border-color: #003049;
+}
 
 .icon-link { position: relative; display: block; flex: none; }
 
@@ -257,18 +267,33 @@ h2, h3, h4, p { margin: 0; }
   border-radius: 50%;       /* makes the button a circle */
   background: #fff;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
 }
+
+.carousel:hover .carousel__btn{
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
 .carousel__btn img { width: 12px; height: 20px; }
 .carousel__btn--next img {transform: rotate(180deg);}
 
 .carousel__btn--prev { left: -15px; }
 .carousel__btn--next { right: -15px; }
 
-/* ---------- Product card ---------- */
+/* -- Product card -- */
 .card {
   flex: 0 0 calc((100% - 45px) / 4);
   min-width: 0;
   scroll-snap-align: start;
+}
+
+.card:hover .card__btn:not(.card__btn--disabled) {
+  background: var(--accent);
 }
 
 .card__media {
@@ -336,6 +361,7 @@ h2, h3, h4, p { margin: 0; }
   font-weight: 400;
   font-size: 12px;
   color: #fff;
+  transition: background-color 0.2s ease;
 }
 
 /* ---------- Reviews ---------- */

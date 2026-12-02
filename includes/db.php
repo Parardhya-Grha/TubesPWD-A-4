@@ -19,7 +19,7 @@ try {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 } catch (PDOException $error) {
     http_response_code(500);
-    exit('Database connection failed. Check includes/config.php and that MySQL is running.');
+    exit('Database connection failed.');
 }
 
 /*
