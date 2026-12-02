@@ -88,9 +88,7 @@ function menu_url($slug)
     if ($slug == '/support') {
         return 'support.php';
     }
-    if ($slug == '/faq') {
-    return 'faq.php';
-    }
+
     if ($slug == '/our-store') {
         return 'our_store.php';
     }
