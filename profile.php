@@ -133,7 +133,7 @@ function handle_product_image_upload(array $fileInput, array &$errors): ?string
         return null;
     }
 
-    $uploadDir = __DIR__ . '/Images/products';
+    $uploadDir = __DIR__ . '/Images/';
     if (!is_dir($uploadDir)) {
         mkdir($uploadDir, 0775, true);
     }
@@ -145,7 +145,7 @@ function handle_product_image_upload(array $fileInput, array &$errors): ?string
         return null;
     }
 
-    return 'Images/products/' . $safeName;
+    return 'Images/' . $safeName;
 }
 
 // =========================================================

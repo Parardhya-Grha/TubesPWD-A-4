@@ -20,7 +20,7 @@ $team = [
         'role'   => 'Product Catalog & Experience',
         'gear_1' => 'ID 250713327 · Gear Favorit: Consina',
         'gear_2' => 'Magnum 4',
-        'avatar' => 'Images/PP-wewok.svg',
+        'avatar' => 'Images/PP-engsel.svg',
     ],
     [
         'name'   => 'Dionisius Oktavianus Aldo',
@@ -34,7 +34,7 @@ $team = [
         'role'   => 'Customer Support & Quality Control',
         'gear_1' => "ID 250713325 · Gear Favorit: Arc'teryx Beta",
         'gear_2' => 'Jacket',
-        'avatar' => 'Images/PP-wewok.svg',
+        'avatar' => 'Images/PP-miya.svg',
     ],
     [
         'name'   => 'Parardhya Grhasenctia Buty Jayawardhana',
