@@ -496,3 +496,5 @@ function print_carousel($title, $class_name, $products)
 function print_review($r){
     include __DIR__ . '/../templates/partials/review.xhtml';
 }
+
+require_once __DIR__ . '/notifications.php';

@@ -109,6 +109,62 @@ INSERT INTO `categories` (`id_category`, `nama_kategori`, `slug_kategori`, `icon
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `notifications`
+--
+
+CREATE TABLE `notifications` (
+  `id_notification` int(10) UNSIGNED NOT NULL,
+  `id_user` int(10) UNSIGNED DEFAULT NULL,
+  `type` enum('checkout','new_product','info') NOT NULL DEFAULT 'info',
+  `reference_id` int(10) UNSIGNED DEFAULT NULL,
+  `title` varchar(150) NOT NULL,
+  `message` text NOT NULL,
+  `link_url` varchar(255) NOT NULL,
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `notifications`
+--
+
+INSERT INTO `notifications` (`id_notification`, `id_user`, `type`, `reference_id`, `title`, `message`, `link_url`, `is_read`, `created_at`) VALUES
+(1, NULL, 'new_product', 3, 'Produk Baru Tersedia: Tendaki Borneo 4 Tent', 'Tendaki (Tent) kini siap disewa mulai Rp 45.000/hari.', 'product.php?highlight=3#product-3', 0, '2026-11-26 10:40:21'),
+(2, NULL, 'new_product', 7, 'Produk Baru Tersedia: Arc\'teryx Alpha SV Jacket', 'Arc\'teryx (Jacket) kini siap disewa mulai Rp 40.000/hari.', 'product.php?highlight=7#product-7', 0, '2026-11-26 10:40:21');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notification_reads`
+--
+
+CREATE TABLE `notification_reads` (
+  `id_notification` int(10) UNSIGNED NOT NULL,
+  `id_user` int(10) UNSIGNED NOT NULL,
+  `read_at` timestamp NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notification_state`
+--
+
+CREATE TABLE `notification_state` (
+  `state_key` varchar(50) NOT NULL,
+  `state_value` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `notification_state`
+--
+
+INSERT INTO `notification_state` (`state_key`, `state_value`) VALUES
+('last_product_id', '12');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `products`
 --
 
@@ -372,6 +428,27 @@ ALTER TABLE `categories`
   ADD UNIQUE KEY `slug_kategori` (`slug_kategori`);
 
 --
+-- Indexes for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`id_notification`),
+  ADD KEY `idx_notifications_user_created` (`id_user`,`created_at`),
+  ADD KEY `idx_notifications_type_ref` (`type`,`reference_id`);
+
+--
+-- Indexes for table `notification_reads`
+--
+ALTER TABLE `notification_reads`
+  ADD PRIMARY KEY (`id_notification`,`id_user`),
+  ADD KEY `idx_notification_reads_user` (`id_user`);
+
+--
+-- Indexes for table `notification_state`
+--
+ALTER TABLE `notification_state`
+  ADD PRIMARY KEY (`state_key`);
+
+--
 -- Indexes for table `products`
 --
 ALTER TABLE `products`
@@ -455,6 +532,12 @@ ALTER TABLE `categories`
   MODIFY `id_category` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
+-- AUTO_INCREMENT for table `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `id_notification` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
@@ -519,6 +602,19 @@ ALTER TABLE `cart_items`
   ADD CONSTRAINT `fk_cart_items_cart` FOREIGN KEY (`id_cart`) REFERENCES `carts` (`id_cart`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_cart_items_product` FOREIGN KEY (`id_product`) REFERENCES `products` (`id_product`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_cart_items_variant` FOREIGN KEY (`id_variant`) REFERENCES `product_variants` (`id_variant`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD CONSTRAINT `fk_notifications_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `notification_reads`
+--
+ALTER TABLE `notification_reads`
+  ADD CONSTRAINT `fk_notification_reads_notif` FOREIGN KEY (`id_notification`) REFERENCES `notifications` (`id_notification`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_notification_reads_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `products`
