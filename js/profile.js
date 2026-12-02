@@ -216,11 +216,82 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // 5. Konfirmasi Hapus Produk (CRUD Delete)
-  var deleteForm = document.getElementById("admin-delete-product-form");
-  if (deleteForm) {
-    deleteForm.addEventListener("submit", function (e) {
-      if (!window.confirm("Yakin ingin menghapus produk ini secara permanen dari katalog?")) {
-        e.preventDefault();
+var deleteForm = document.getElementById("admin-delete-product-form");
+var deleteModal = document.getElementById("delete-product-modal");
+var cancelDeleteBtn = document.getElementById("cancel-delete-modal");
+var confirmDeleteBtn = document.getElementById("confirm-delete-modal");
+
+if (deleteForm && deleteModal) {
+  deleteForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    deleteModal.classList.add("is-open");
+  });
+
+  if (cancelDeleteBtn) {
+    cancelDeleteBtn.addEventListener("click", function () {
+      deleteModal.classList.remove("is-open");
+    });
+  }
+
+  if (confirmDeleteBtn) {
+    confirmDeleteBtn.addEventListener("click", function () {
+      deleteForm.submit();
+    });
+  }
+
+  deleteModal.addEventListener("click", function (e) {
+    if (e.target === deleteModal) {
+      deleteModal.classList.remove("is-open");
+    }
+  });
+}
+
+  var retFilterForm = document.getElementById("ret-filter-form");
+  var retDateInput = document.getElementById("ret-date-input");
+  var retSearchInput = document.getElementById("ret-search-input");
+
+  if (retDateInput && retFilterForm) {
+    retDateInput.addEventListener("change", function () {
+      retFilterForm.submit();
+    });
+  }
+
+  if (retSearchInput) {
+    retSearchInput.addEventListener("input", function () {
+      var q = retSearchInput.value.toLowerCase().trim();
+      var cards = document.querySelectorAll(".ret-card");
+      for (var i = 0; i < cards.length; i++) {
+        var hay = cards[i].getAttribute("data-search") || cards[i].textContent.toLowerCase();
+        cards[i].style.display = (q === "" || hay.indexOf(q) !== -1) ? "" : "none";
+      }
+    });
+  }
+
+  var showMoreBtns = document.querySelectorAll(".ret-show-more-btn");
+  for (var m = 0; m < showMoreBtns.length; m++) {
+    showMoreBtns[m].addEventListener("click", function () {
+      var btn = this;
+      var card = btn.closest(".ret-card");
+      if (!card) {
+        return;
+      }
+      var extras = card.querySelectorAll(".ret-item-row--extra");
+      var isExpanded = btn.getAttribute("data-expanded") === "1";
+
+      for (var k = 0; k < extras.length; k++) {
+        if (isExpanded) {
+          extras[k].classList.add("is-hidden");
+        } else {
+          extras[k].classList.remove("is-hidden");
+        }
+      }
+
+      if (isExpanded) {
+        btn.setAttribute("data-expanded", "0");
+        btn.innerHTML = btn.getAttribute("data-more-label");
+      } else {
+        btn.setAttribute("data-expanded", "1");
+        btn.innerHTML = btn.getAttribute("data-less-label");
       }
     });
   }

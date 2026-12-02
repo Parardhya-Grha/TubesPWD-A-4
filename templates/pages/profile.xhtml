@@ -505,26 +505,15 @@
         </form>
         {{/if}}
 
-        <!-- TAB KONFIRMASI PENGEMBALIAN (ADMIN) -->
-        {{#if is_konfirmasi_tab}}
-        <div class="profile-card__head">
-          <h1 class="profile-card__title">Konfirmasi Pengembalian Barang</h1>
-          <p class="profile-card__desc">Daftar pengajuan pengembalian alat dari customer yang menunggu keputusan admin.</p>
-        </div>
-
-        <div class="rental-empty">
-          <p class="rental-empty__title">Halaman Konfirmasi Pengembalian siap dihubungkan.</p>
-          <p class="rental-empty__sub">Gunakan menu di sidebar kiri untuk beralih ke Manajemen Produk atau Profil Admin.</p>
-          <a href="profile.php?tab=produk" class="profile-btn profile-btn--primary">Kelola Produk</a>
-        </div>
-        {{/if}}
-
+        
         <!-- TAB RIWAYAT SEWA (CUSTOMER) -->
         {{#if is_riwayat_tab}}
         <div class="profile-card__head">
           <h1 class="profile-card__title">Riwayat Sewa</h1>
           <p class="profile-card__desc">Pantau seluruh penyewaan dan kelola pengembalian perlengkapan Anda.</p>
         </div>
+
+        {{{riwayat_alert_html}}}
 
         <div class="rental-filters">
           <a href="profile.php?tab=riwayat" class="{{filter_semua_cls}}">Semua</a>
@@ -641,6 +630,47 @@
         </form>
         {{/if}}
 
+        <!-- TAB KONFIRMASI PENGEMBALIAN (ADMIN) -->
+        {{#if is_konfirmasi_tab}}
+        <div class="profile-card__head">
+          <h1 class="profile-card__title">Konfirmasi Pengembalian Barang</h1>
+          <p class="profile-card__desc">Daftar pengajuan pengembalian alat dari customer yang menunggu keputusan admin.</p>
+        </div>
+
+        {{{alert_html}}}
+
+        <div class="ret-toolbar">
+          <div class="ret-filter-tabs">
+            <a href="{{ret_tab_menunggu_url}}" class="{{ret_tab_menunggu_cls}}">
+              <span>Menunggu Konfirmasi</span>
+              <span class="ret-tab-count">{{ret_count_menunggu}}</span>
+            </a>
+            <a href="{{ret_tab_selesai_url}}" class="{{ret_tab_selesai_cls}}">
+              <span>Selesai</span>
+              <span class="ret-tab-count">{{ret_count_selesai}}</span>
+            </a>
+            <a href="{{ret_tab_ditolak_url}}" class="{{ret_tab_ditolak_cls}}">
+              <span>Ditolak</span>
+              <span class="ret-tab-count">{{ret_count_ditolak}}</span>
+            </a>
+          </div>
+
+          <form id="ret-filter-form" action="profile.php" method="get" class="ret-filter-controls">
+            <input type="hidden" name="tab" value="konfirmasi" />
+            <input type="hidden" name="rstat" value="{{ret_active_rstat}}" />
+            <div class="ret-date-wrap">
+              <input type="date" id="ret-date-input" name="rdate" value="{{ret_date_filter}}" title="Pilih Tanggal Pengembalian" />
+            </div>
+            <div class="ret-search-wrap">
+              <input type="text" id="ret-search-input" name="rq" value="{{ret_search_q}}" placeholder="Cari nama customer / kode sewa..." title="Cari nama customer atau kode sewa" />
+            </div>
+          </form>
+        </div>
+
+        <div class="ret-cards-list">
+          {{{admin_return_cards}}}
+        </div>
+        {{/if}}
       </div>
     </div>
   </div>
@@ -682,6 +712,20 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+  <!-- MODAL KONFIRMASI HAPUS PRODUK -->
+  <div id="delete-product-modal" class="confirm-modal">
+    <div class="confirm-modal__box">
+      <div class="confirm-modal__icon">!</div>
+      <h2 class="confirm-modal__title">Hapus Produk?</h2>
+      <p class="confirm-modal__sub">
+        Produk <strong>{{prod_nama}}</strong> akan dihapus secara permanen dari katalog CampRent dan tindakan ini tidak dapat dibatalkan.
+      </p>
+      <div class="confirm-modal__actions">
+        <button type="button" id="cancel-delete-modal" class="profile-btn profile-btn--outline">Batal</button>
+        <button type="button" id="confirm-delete-modal" class="profile-btn profile-btn--danger-solid">Ya, Hapus</button>
+      </div>
     </div>
   </div>
 </div>

@@ -819,6 +819,18 @@ body {
   color: #16a34a;
 }
 
+.rental-badge--rejected {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.profile-alert--success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
 .rental-card__items {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2292,4 +2304,429 @@ body {
   .edit-variant-new {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Admin: Konfirmasi Pengembalian Barang ---------- */
+.ret-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.ret-filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.ret-filter-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 2px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.ret-filter-tab:hover {
+  color: #18181b;
+}
+
+.ret-filter-tab.is-active {
+  color: #f97316;
+  font-weight: 600;
+}
+
+.ret-filter-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: #f97316;
+  border-radius: 2px;
+}
+
+.ret-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ret-filter-tab.is-active .ret-tab-count {
+  background: #fff1e8;
+  color: #f97316;
+}
+
+.ret-filter-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+
+.ret-date-wrap input[type="date"],
+.ret-search-wrap input[type="text"] {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  background: #ffffff;
+  font-family: "Inter", sans-serif;
+  font-size: 12.5px;
+  color: #18181b;
+}
+
+.ret-search-wrap input[type="text"] {
+  width: 225px;
+}
+
+.ret-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ret-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px 22px;
+  background: #ffffff;
+}
+
+.ret-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ret-card__title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ret-card__code {
+  font-size: 14px;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.ret-card__customer {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.ret-card__subdate {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+.ret-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ret-badge--pending {
+  background: #fff1e8;
+  color: #ea580c;
+}
+
+.ret-badge--done {
+  background: #ecfdf5;
+  color: #16a34a;
+}
+
+.ret-badge--rejected {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.ret-card__items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ret-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ret-item-row.is-hidden {
+  display: none;
+}
+
+.ret-item-row__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ret-item-row__thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.ret-item-row__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ret-item-row__name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #18181b;
+}
+
+.ret-item-row__due {
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.ret-show-more-btn {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f97316;
+  cursor: pointer;
+}
+
+.ret-show-more-btn:hover {
+  text-decoration: underline;
+}
+
+.ret-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #f3f4f6;
+  flex-wrap: wrap;
+}
+
+.ret-card__fine {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ret-card__fine.is-late {
+  color: #ea580c;
+}
+
+.ret-card__fine.is-ontime {
+  color: #16a34a;
+}
+
+.ret-card__btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ret-inline-form {
+  display: inline;
+  margin: 0;
+}
+
+.ret-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 7px;
+  font-family: "Inter", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ret-btn--reject {
+  background: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.ret-btn--reject:hover {
+  background: #f9fafb;
+}
+
+.ret-btn--confirm {
+  background: #18181b;
+  color: #ffffff;
+  border: 1px solid #18181b;
+}
+
+.ret-btn--confirm:hover {
+  background: #27272a;
+}
+
+.ret-card__status-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.ret-note--done {
+  color: #16a34a;
+  font-weight: 500;
+}
+
+.ret-note--rejected {
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.ret-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #4b5563;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ret-link-btn:hover {
+  color: #18181b;
+}
+
+/* Modal Konfirmasi Hapus Produk */
+.confirm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.confirm-modal.is-open {
+  display: flex;
+}
+
+.confirm-modal__box {
+  width: 100%;
+  max-width: 410px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+  animation: confirmModalPop 0.18s ease-out;
+}
+
+@keyframes confirmModalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.confirm-modal__icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 50px;
+}
+
+.confirm-modal__title {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.confirm-modal__sub {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #6b7280;
+}
+
+.confirm-modal__sub strong {
+  color: #111827;
+}
+
+.confirm-modal__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.confirm-modal__actions .profile-btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.profile-btn--danger-solid {
+  background: #dc2626;
+  border: 1px solid #dc2626;
+  color: #ffffff;
+}
+
+.profile-btn--danger-solid:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
 }
