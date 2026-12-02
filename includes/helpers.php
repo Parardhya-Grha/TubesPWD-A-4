@@ -93,6 +93,10 @@ function menu_url($slug)
         return 'our_store.php';
     }
 
+    if ($slug == '/faq') {
+        return 'faq.php';
+    }
+    
     return '#';
 }
 
