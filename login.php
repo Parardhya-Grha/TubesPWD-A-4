@@ -73,8 +73,8 @@ if ($error !== '') {
 
 $html = file_get_contents(__DIR__ . '/templates/pages/login.xhtml');
 echo strtr($html, [
-    '{{hero_img}}' => e(ASSET['hero']),
+    '{{hero_img}}' => e(ASSET['hero2']),
     '{{csrf}}'     => e(csrf_token()),
-    '{{email}}'    => e($email),
+    '{{email}}'    => e($email),    
     '{{{alert}}}'  => $alertHtml,
 ]);

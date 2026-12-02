@@ -179,7 +179,7 @@
 .product-grid .card {
   flex: none;
   width: auto;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.5s ease;
   filter: drop-shadow(0 2px 4px rgba(0, 48, 73, 0.04));
 }
 .product-grid .card:hover {
@@ -187,6 +187,10 @@
   filter: drop-shadow(0 8px 14px rgba(0, 48, 73, 0.14));
 }
 .product-grid .card:hover .card__btn:not(.card__btn--disabled) { background: var(--accent); }
+.card.is-highlighted {
+  border-radius: 15px;
+  box-shadow: 0 0 0 2.5px var(--accent), 0 10px 24px rgba(247, 127, 0, 0.22);
+}
 
 /* Card pieces added for the listing (badge, detail line, two-line names) */
 .card__photo { position: relative; }

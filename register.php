@@ -90,7 +90,7 @@ if ($error !== '') {
 
 $html = file_get_contents(__DIR__ . '/templates/pages/register.xhtml');
 echo strtr($html, [
-    '{{hero_img}}'     => e(ASSET['hero']),
+    '{{hero_img}}'     => e(ASSET['hero2']),
     '{{csrf}}'         => e(csrf_token()),
     '{{nama_lengkap}}' => e($form['nama_lengkap']),
     '{{username}}'     => e($form['username']),

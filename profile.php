@@ -956,7 +956,7 @@ if ($isCustomer) {
                 $actionBtnHtml = '<a href="profile.php?tab=pengembalian&amp;id_rental=' . $rid . '" class="profile-btn profile-btn--outline">Detail Pengembalian</a>';
             }
 
-            $riwayatListHtml .= '<div class="rental-card">'
+            $riwayatListHtml .= '<div id="rental-' . (int) $r['id_rental'] . '" class="rental-card">'
                 . '<div class="rental-card__top">'
                 . '<div>'
                 . '<p class="rental-card__code">' . e($r['kode_transaksi']) . '</p>'
