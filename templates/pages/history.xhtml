@@ -1,0 +1,104 @@
+<div class="account-page">
+
+    <div class="account-title">
+        <h1>Riwayat Sewa</h1>
+        <p>Kelola dan lihat transaksi penyewaan perlengkapan camping.</p>
+    </div>
+
+    <div class="account-layout">
+
+        <aside class="account-sidebar">
+
+            <div class="account-sidebar-user">
+                <div class="account-avatar">{{user_initials}}</div>
+                <h3>{{user_name}}</h3>
+            </div>
+
+            <nav class="account-nav">
+
+                <a href="profile.php" class="account-nav-link">
+                    <span>Profil Saya</span>
+                </a>
+
+                <a href="profile_edit.php" class="account-nav-link">
+                    <span>Edit Profil</span>
+                </a>
+
+                <a href="history.php" class="account-nav-link active">
+                    <span>Riwayat Sewa</span>
+                </a>
+
+                <a href="logout.php" class="account-nav-link account-logout">
+                    <span>Keluar</span>
+                </a>
+
+            </nav>
+
+        </aside>
+
+        <main class="account-main">
+
+            <div class="account-card">
+
+                <h2>Daftar Penyewaan</h2>
+
+                <div class="history-tabs">
+
+                    <a href="history.php?status=all"
+                       class="{{#if filter_all}}history-tab-active{{/if}}">
+                       Semua
+                    </a>
+
+                    <a href="history.php?status=sedang_disewa"
+                       class="{{#if filter_sewa}}history-tab-active{{/if}}">
+                       Sedang Disewa
+                    </a>
+
+                    <a href="history.php?status=selesai"
+                       class="{{#if filter_selesai}}history-tab-active{{/if}}">
+                       Selesai
+                    </a>
+
+                    <a href="history.php?status=menunggu_konfirmasi"
+                       class="{{#if filter_konfirmasi}}history-tab-active{{/if}}">
+                       Menunggu Konfirmasi
+                    </a>
+
+                    <a href="history.php?status=dibatalkan"
+                       class="{{#if filter_batal}}history-tab-active{{/if}}">
+                       Dibatalkan
+                    </a>
+
+                </div>
+
+                {{#if has_history}}
+
+                {{{cards_html}}}
+
+                {{else}}
+
+                <div class="history-empty">
+
+                    <div class="history-empty-icon">⛺</div>
+
+                    <h3>Belum Ada Riwayat Sewa</h3>
+
+                    <p>
+                        Transaksi penyewaan pada kategori ini belum tersedia.
+                    </p>
+
+                    <a href="product.php" class="account-save-button">
+                        Jelajahi Produk
+                    </a>
+
+                </div>
+
+                {{/if}}
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
